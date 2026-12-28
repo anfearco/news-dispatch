@@ -6,13 +6,20 @@ const article = {
   title: 'A field report',
   url: 'https://news.example.org/dispatch/field-report?edition=evening',
   description: null,
-  source: null,
+  source: 'news.example.org',
+  sourceKey: 'news.example.org',
   imageUrl: null,
   publishedAt: null,
 }
 
 function mountArticle() {
-  render(<ArticleResult article={article} />)
+  render(
+    <ArticleResult
+      article={article}
+      favorite={false}
+      onToggleFavorite={() => {}}
+    />,
+  )
   const headline = screen.getByRole('link', { name: article.title })
   // jsdom does not implement the native dialog methods.
   const dialog = screen.getByRole<HTMLDialogElement>('dialog', { hidden: true })

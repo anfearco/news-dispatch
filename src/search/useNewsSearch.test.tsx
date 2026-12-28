@@ -65,6 +65,7 @@ it('keeps the submitted term while editing, sorts on the server and reuses fresh
         description: null,
         imageUrl: null,
         source: 'Local News',
+        sourceKey: 'example.org',
         publishedAt: null,
       },
     ],

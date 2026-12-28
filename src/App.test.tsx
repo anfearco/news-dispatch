@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -22,6 +23,151 @@ function mountApp() {
   )
   return client
 }
+
+function articleTab(name: 'Search results' | 'Favorite articles') {
+  return screen.getByRole('tab', { name })
+}
+
+function favoriteButton(title: string) {
+  return screen.getByRole('button', { name: `Favorite article: ${title}` })
+}
+
+it('navigates to favorite articles without a search and switches back on submission', async () => {
+  const fetch = vi.fn().mockResolvedValueOnce(response('New story'))
+  vi.stubGlobal('fetch', fetch)
+  mountApp()
+  const results = articleTab('Search results')
+  const favorites = articleTab('Favorite articles')
+  expect(results).toHaveAttribute('aria-selected', 'true')
+  expect(favorites).toHaveAttribute('tabindex', '-1')
+  results.focus()
+  fireEvent.keyDown(results, { key: 'ArrowRight' })
+  expect(favorites).toHaveFocus()
+  expect(favorites).toHaveAttribute('aria-selected', 'true')
+  expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Favorite articles')
+  expect(
+    screen.getByRole('heading', { name: 'No favorite articles yet' }),
+  ).toBeVisible()
+  fireEvent.keyDown(favorites, { key: 'ArrowLeft' })
+  expect(results).toHaveFocus()
+  fireEvent.keyDown(results, { key: 'End' })
+  expect(favorites).toHaveFocus()
+  fireEvent.keyDown(favorites, { key: 'Home' })
+  expect(results).toHaveFocus()
+  fireEvent.click(favorites)
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+  expect(favorites).toHaveAttribute('aria-selected', 'true')
+  expect(fetch).not.toHaveBeenCalled()
+  fireEvent.change(screen.getByRole('searchbox'), {
+    target: { value: 'science' },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+  await screen.findByRole('article', { name: 'New story' })
+  expect(results).toHaveAttribute('aria-selected', 'true')
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+it('keeps the draft, filters and all loaded pages while starring individual stories', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(newsPage(1, 1, 1))
+    .mockResolvedValueOnce(newsPage(2, 1, 1))
+    .mockResolvedValueOnce(newsPage(3, 20, 21))
+    .mockResolvedValueOnce(newsPage(23, 1, 21))
+  vi.stubGlobal('fetch', fetch)
+  mountApp()
+  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  await screen.findByRole('article', { name: 'Story 1' })
+  fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), {
+    target: { value: 'popularity' },
+  })
+  await screen.findByRole('article', { name: 'Story 2' })
+  fireEvent.change(screen.getByRole('combobox', { name: 'Publication date' }), {
+    target: { value: '7d' },
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Load more' }))
+  await screen.findByRole('article', { name: 'Story 23' })
+  fireEvent.change(screen.getByRole('searchbox'), {
+    target: { value: 'next draft' },
+  })
+  fireEvent.click(favoriteButton('Story 3'))
+  fireEvent.click(favoriteButton('Story 23'))
+  expect(favoriteButton('Story 4')).toHaveAttribute('aria-pressed', 'false')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  const favorites = articleTab('Favorite articles')
+  expect(favorites).toHaveAccessibleDescription('2 favorite articles')
+  fireEvent.click(favorites)
+  expect(screen.queryByRole('combobox')).toBeNull()
+  expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+    'Story 23',
+    'Story 3',
+  ])
+  favoriteButton('Story 23').focus()
+  fireEvent.click(favoriteButton('Story 23'))
+  expect(favoriteButton('Story 3')).toHaveFocus()
+  expect(favorites).toHaveAccessibleDescription('1 favorite article')
+  fireEvent.click(articleTab('Search results'))
+  expect(screen.getAllByRole('article')).toHaveLength(21)
+  expect(screen.getByRole('searchbox')).toHaveValue('next draft')
+  expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue(
+    'popularity',
+  )
+  expect(
+    screen.getByRole('combobox', { name: 'Publication date' }),
+  ).toHaveValue('7d')
+  expect(favoriteButton('Story 3')).toHaveAttribute('aria-pressed', 'true')
+  expect(favoriteButton('Story 23')).toHaveAttribute('aria-pressed', 'false')
+  expect(fetch).toHaveBeenCalledTimes(4)
+})
+
+it('restores a favorite story on reload and persists removal without another request', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(
+      response('Space report', 'https://example.org/space.jpg'),
+    )
+  vi.stubGlobal('fetch', fetch)
+  mountApp()
+  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  await screen.findByRole('article', { name: 'Space report' })
+  fireEvent.click(favoriteButton('Space report'))
+  cleanup()
+  mountApp()
+  fireEvent.click(articleTab('Favorite articles'))
+  expect(screen.getByRole('link', { name: 'Space report' })).toHaveAttribute(
+    'href',
+    'https://example.org/article',
+  )
+  expect(screen.getByRole('presentation')).toHaveAttribute(
+    'src',
+    'https://example.org/space.jpg',
+  )
+  expect(screen.getByText('News from the field.')).toBeVisible()
+  fireEvent.click(favoriteButton('Space report'))
+  expect(screen.getByRole('tabpanel')).toHaveFocus()
+  cleanup()
+  mountApp()
+  fireEvent.click(articleTab('Favorite articles'))
+  expect(
+    screen.getByRole('heading', { name: 'No favorite articles yet' }),
+  ).toBeVisible()
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+it('keeps favorites usable and warns when browser storage is blocked', async () => {
+  const denied = () => {
+    throw new Error('Storage denied')
+  }
+  vi.stubGlobal('localStorage', { getItem: denied, setItem: denied })
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response('Local story')))
+  mountApp()
+  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  await screen.findByRole('article', { name: 'Local story' })
+  fireEvent.click(favoriteButton('Local story'))
+  expect(screen.getByRole('alert')).toHaveTextContent('until you reload')
+  fireEvent.click(articleTab('Favorite articles'))
+  expect(favoriteButton('Local story')).toHaveAttribute('aria-pressed', 'true')
+})
 
 function response(title: string, urlToImage?: string) {
   return Response.json({
@@ -416,4 +562,60 @@ it('clears an empty filtered search without losing the draft, sort, focus or cac
   expect(params.get('q')).toBe('space')
   expect(params.get('sortBy')).toBe('popularity')
   expect(params.get('range')).toBe('7d')
+})
+
+it('shows a single star per article and keeps stories from the same publisher independent', async () => {
+  const oldSources = JSON.stringify(['example.org'])
+  localStorage.setItem('dispatch.favouriteSources.v1', oldSources)
+  const fetch = vi.fn().mockResolvedValueOnce(
+    Response.json({
+      status: 'ok',
+      totalResults: 2,
+      articles: ['Morning', 'Evening'].map((title) => ({
+        title,
+        url: 'https://example.org/' + title,
+        source: { name: 'Dispatch Wire' },
+      })),
+    }),
+  )
+  vi.stubGlobal('fetch', fetch)
+  mountApp()
+  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  const first = await screen.findByRole('article', { name: 'Morning' })
+  expect(within(first).getByRole('button')).toBe(favoriteButton('Morning'))
+  expect(within(first).getByText('Dispatch Wire')).toBeVisible()
+  expect(favoriteButton('Morning')).toHaveAttribute('aria-pressed', 'false')
+  fireEvent.click(favoriteButton('Morning'))
+  expect(favoriteButton('Morning')).toHaveAttribute('aria-pressed', 'true')
+  expect(favoriteButton('Evening')).toHaveAttribute('aria-pressed', 'false')
+  fireEvent.click(articleTab('Favorite articles'))
+  expect(screen.getAllByRole('article')).toHaveLength(1)
+  expect(screen.getByRole('article')).toHaveAccessibleName('Morning')
+  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(localStorage.getItem('dispatch.favouriteSources.v1')).toBe(oldSources)
+})
+
+it('shows previously bookmarked articles as favorites without a search', () => {
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  localStorage.setItem(
+    'dispatch.savedArticles.v1',
+    JSON.stringify([
+      {
+        title: 'Existing story',
+        url: 'https://example.org/previous',
+        source: 'Newsroom',
+      },
+    ]),
+  )
+  mountApp()
+  fireEvent.click(articleTab('Favorite articles'))
+  const star = favoriteButton('Existing story')
+  expect(star).toHaveAttribute('aria-pressed', 'true')
+  expect(star).toHaveAttribute('title', 'Remove from favorites')
+  fireEvent.click(star)
+  expect(
+    screen.getByRole('heading', { name: 'No favorite articles yet' }),
+  ).toBeVisible()
+  expect(fetch).not.toHaveBeenCalled()
 })

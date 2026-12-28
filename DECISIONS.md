@@ -18,7 +18,7 @@
 | Submit searches explicitly and request sorting from NewsAPI.                 | Submission limits calls while typing. Map relevance to `relevancy`, date to `publishedAt` and popularity to `popularity` so sorting covers the upstream result set.                                                                                                 |
 | Use Fetch for transport and TanStack Query for server state.                 | A single QueryClient owns the in-memory cache. Include the trimmed term and sort in the key and pass the query signal to Fetch. Results stay fresh for five minutes. Retries are explicit and window focus does not trigger a fetch, keeping quota use predictable. |
 | Keep each article destination in an anchor.                                  | Intercept an ordinary unmodified activation for confirmation, including Enter. Preserve the browser's handling of modified clicks, middle-click and the context menu. Those native paths can open a destination directly.                                           |
-| Defer persistent preferences.                                                | Favorite sources and reading history can use browser storage if time permits. Device-local data is sufficient for a single-user assessment.                                                                                                                         |
+| Keep article favorites local.                                                | Device-local favorites persist across reloads without an account or a NewsAPI call. Visit history is the next milestone.                                                                                                                                            |
 
 ## Search and article interactions
 
@@ -38,3 +38,13 @@
 The date filter applies to the submitted search. Typing a draft leaves that search in place. Choosing a preset or submitting a filtered search captures a UTC end time once. The proxy validates the preset and timestamp and subtracts exactly 24 hours or seven days to produce NewsAPI’s `from` and `to` bounds. A fixed window keeps retries, sort changes and subsequent pages on the same interval. A new filtered search gets a new window and therefore a separate cache entry. “Any time” carries no timestamp and can reuse its fresh first page.
 
 The native date and sort selects stay mounted after submission. Clearing an empty date filter preserves the draft and sort and returns keyboard focus to the date select. The pagination footer belongs to the full query key so a request from a previous window cannot move focus into the new results.
+
+## Favorite articles
+
+One star beside each article’s open link adds or removes that story from **Favorite articles**. The star has a stable accessible name and exposes its state through `aria-pressed`. The identity key drops the URL fragment and known tracking parameters. Other parameters stay in the key so separate editions can be starred independently. The original link still opens through the confirmation dialog.
+
+The search form stays above both tabs. Switching tabs preserves the draft, submitted query, date window, sort and pages in `useNewsSearch`. Submitting a search returns to Search results. Arrow keys, Home and End activate tabs. The favorites tab shows the most recently starred story first. Removing a row moves focus to a neighboring star or the empty panel.
+
+Reuse `dispatch.savedArticles.v1` so previous bookmarks appear as favorites in the same browser without another NewsAPI request. Validate previews on read. Previews can become outdated and still depend on the publisher for thumbnails and full stories. If a write fails, keep the change in memory and warn the reader.
+
+Publisher preferences in `dispatch.favouriteSources.v1` contain only hostnames. Leave that entry untouched because it cannot identify individual stories. Retain the normalized publisher hostname for the planned visit history.

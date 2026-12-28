@@ -16,21 +16,44 @@ function webUrl(value: unknown) {
   return ['https:', 'http:'].includes(new URL(url).protocol) ? url : null
 }
 
-function normalizeArticle(value: unknown) {
+export function articleKey(url: string) {
+  const key = new URL(url)
+  key.hash = ''
+  for (const name of [...key.searchParams.keys()]) {
+    if (/^(utm_.*|gclid|fbclid)$/i.test(name)) key.searchParams.delete(name)
+  }
+  return key.href
+}
+
+export function normalizeArticle(value: unknown) {
   if (!object(value)) return []
   const title = text(value.title)
   const url = webUrl(value.url)
   if (!title || title === '[Removed]' || !url) return []
+  const hostname = new URL(url).hostname
+  const sourceKey = hostname.toLowerCase().replace(/^www\./, '')
   return [
     {
       title,
       url,
       description: text(value.description),
-      imageUrl: webUrl(value.urlToImage),
-      source: object(value.source) ? text(value.source.name) : null,
+      imageUrl: webUrl(value.imageUrl),
+      source: text(value.source) ?? hostname,
+      sourceKey,
       publishedAt: text(value.publishedAt),
     },
   ]
+}
+
+export type Article = ReturnType<typeof normalizeArticle>[number]
+
+function fromNewsApi(value: unknown) {
+  if (!object(value)) return []
+  return normalizeArticle({
+    ...value,
+    imageUrl: value.urlToImage,
+    source: object(value.source) ? value.source.name : null,
+  })
 }
 
 const errors: Record<number, string> = {
@@ -84,7 +107,7 @@ export async function searchNews(
     throw new Error('Unexpected response from the news service.')
   }
   return {
-    articles: data.articles.flatMap(normalizeArticle),
+    articles: data.articles.flatMap(fromNewsApi),
     rawCount: data.articles.length,
     totalResults: data.totalResults,
   }

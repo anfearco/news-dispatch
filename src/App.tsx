@@ -1,7 +1,16 @@
-import { useRef } from 'react'
-import { CalendarDays, ChevronDown, ListFilter, Search, X } from 'lucide-react'
+import { useRef, useState } from 'react'
+import {
+  Star,
+  CalendarDays,
+  ChevronDown,
+  ListFilter,
+  Search,
+  X,
+} from 'lucide-react'
 import newsGlobe from './assets/news-globe.svg'
 import { ArticleResult } from './search/ArticleResult'
+import { ArticleTabs, type ArticleView } from './search/ArticleTabs'
+import { articleKey, type Article } from './search/news'
 import { Pagination } from './search/Pagination'
 import { SearchFeedback } from './search/SearchFeedback'
 import {
@@ -13,6 +22,7 @@ import {
   type SortOrder,
 } from './search/parameters'
 import { useNewsSearch } from './search/useNewsSearch'
+import { useFavoriteArticles } from './search/useFavoriteArticles'
 
 const topics = ['Space exploration', 'Formula 1', 'AI']
 const sortLabels: Record<SortOrder, string> = {
@@ -57,25 +67,52 @@ export default function App() {
     queryKey,
     results,
   } = useNewsSearch()
+  const { favorites, toggleFavorite, storageError } = useFavoriteArticles()
+  const [view, setView] = useState<ArticleView>('results')
+  const favoritesPanel = useRef<HTMLElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const dateSelect = useRef<HTMLSelectElement>(null)
   const count = results.data?.totalResults
+
+  function handleFavorite(article: Article, index: number) {
+    if (view === 'favorites' && favoritesPanel.current) {
+      // Transfer focus before removing the row that contains the active button.
+      const buttons =
+        favoritesPanel.current.querySelectorAll<HTMLButtonElement>(
+          '.article-favorite',
+        )
+      const next =
+        buttons[index + 1] ?? buttons[index - 1] ?? favoritesPanel.current
+      next.focus({ preventScroll: true })
+    }
+    toggleFavorite(article)
+  }
+
+  function renderArticle(article: Article, index: number) {
+    return (
+      <ArticleResult
+        key={article.url}
+        article={article}
+        favorite={favorites.has(articleKey(article.url))}
+        onToggleFavorite={() => handleFavorite(article, index)}
+      />
+    )
+  }
 
   return (
     <div className="dispatch">
       <Masthead />
       <main className={term ? undefined : 'first-visit'}>
-        {!term && (
-          <div className="search-intro">
-            <img src={newsGlobe} width="205" height="123" alt="" />
-            <h2>What’s in the news?</h2>
-          </div>
-        )}
         <form
           className="search-form"
           role="search"
           onSubmit={(event) => {
             event.preventDefault()
+            if (!draft.trim()) {
+              inputRef.current?.focus()
+              return
+            }
+            setView('results')
             submit()
           }}
         >
@@ -118,22 +155,42 @@ export default function App() {
             Search
           </button>
         </form>
-        {!term && (
-          <div className="topic-list">
-            <span>Try</span>
-            {topics.map((topic) => (
-              <button
-                className="topic-suggestion"
-                type="button"
-                key={topic}
-                onClick={() => submit(topic)}
-              >
-                {topic}
-              </button>
-            ))}
-          </div>
+        <ArticleTabs
+          active={view}
+          onChange={setView}
+          favoriteCount={favorites.size}
+        />
+        {storageError && (
+          <p className="storage-warning" role="alert">
+            Your browser couldn’t store this change. It will only apply in this
+            tab until you reload.
+          </p>
         )}
-        <section aria-label={term ? 'Search results' : undefined}>
+        <section
+          id="results-panel"
+          role="tabpanel"
+          aria-labelledby="results-tab"
+          hidden={view !== 'results'}
+        >
+          {!term && (
+            <div className="search-intro">
+              <img src={newsGlobe} width="205" height="123" alt="" />
+              <h2>What’s in the news?</h2>
+              <div className="topic-list">
+                <span>Try</span>
+                {topics.map((topic) => (
+                  <button
+                    className="topic-suggestion"
+                    type="button"
+                    key={topic}
+                    onClick={() => submit(topic)}
+                  >
+                    {topic}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {term && (
             <div className="results-header">
               <h2>
@@ -202,10 +259,37 @@ export default function App() {
               inputRef.current?.select()
             }}
           />
-          {results.data?.articles.map((article) => (
-            <ArticleResult key={article.url} article={article} />
-          ))}
-          <Pagination key={JSON.stringify(queryKey)} results={results} />
+          {view === 'results' && (
+            <>
+              {results.data?.articles.map(renderArticle)}
+              <Pagination key={JSON.stringify(queryKey)} results={results} />
+            </>
+          )}
+        </section>
+        <section
+          id="favorites-panel"
+          role="tabpanel"
+          aria-labelledby="favorites-tab"
+          ref={favoritesPanel}
+          tabIndex={favorites.size ? -1 : 0}
+          hidden={view !== 'favorites'}
+        >
+          {view === 'favorites' &&
+            (favorites.size ? (
+              [...favorites.values()].reverse().map(renderArticle)
+            ) : (
+              <div className="feedback-panel favorites-empty">
+                <span className="feedback-icon" aria-hidden="true">
+                  <Star size={28} />
+                </span>
+                <div>
+                  <h2 className="feedback-title">No favorite articles yet</h2>
+                  <p className="feedback-detail">
+                    Select the star on an article to add it to your favorites.
+                  </p>
+                </div>
+              </div>
+            ))}
         </section>
       </main>
     </div>

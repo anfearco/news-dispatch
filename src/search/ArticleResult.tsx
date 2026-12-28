@@ -1,10 +1,8 @@
 import { useId, useRef, useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Star } from 'lucide-react'
 import newsGlobe from '../assets/news-globe.svg'
-import type { searchNews } from './news'
+import type { Article } from './news'
 import './article-dialog.css'
-
-type Article = Awaited<ReturnType<typeof searchNews>>['articles'][number]
 
 function publishedDate(timestamp: string | null) {
   if (!timestamp) return null
@@ -101,7 +99,17 @@ function ArticleHeadline({ title, url }: Pick<Article, 'title' | 'url'>) {
   )
 }
 
-export function ArticleResult({ article }: { article: Article }) {
+type ArticleResultProps = {
+  article: Article
+  favorite: boolean
+  onToggleFavorite: () => void
+}
+
+export function ArticleResult({
+  article,
+  favorite,
+  onToggleFavorite,
+}: ArticleResultProps) {
   const [failedImage, setFailedImage] = useState<string | null>(null)
   const { title, description, url, source, publishedAt, imageUrl } = article
   const dateLabel = publishedDate(publishedAt)
@@ -124,11 +132,26 @@ export function ArticleResult({ article }: { article: Article }) {
         />
       )}
       <div className="article-meta">
-        {source && <span className="source-name">{source}</span>}
-        {source && dateLabel && <span aria-hidden="true">·</span>}
+        <span className="source-name">{source}</span>
         {dateLabel && publishedAt && (
-          <time dateTime={publishedAt}>{dateLabel}</time>
+          <time dateTime={publishedAt}>
+            <span aria-hidden="true">·</span> {dateLabel}
+          </time>
         )}
+        <button
+          className="article-favorite"
+          type="button"
+          aria-label={`Favorite article: ${title}`}
+          title={favorite ? 'Remove from favorites' : 'Add to favorites'}
+          aria-pressed={favorite}
+          onClick={onToggleFavorite}
+        >
+          <Star
+            size={20}
+            aria-hidden="true"
+            fill={favorite ? 'currentColor' : 'none'}
+          />
+        </button>
       </div>
       <ArticleHeadline title={title} url={url} />
       {description && <p className="article-description">{description}</p>}
