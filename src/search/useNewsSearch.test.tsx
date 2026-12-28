@@ -39,9 +39,10 @@ it('keeps the submitted term while editing, sorts on the server and reuses fresh
   act(() => result.current.submit())
   await waitFor(() => expect(result.current.results.isSuccess).toBe(true))
   expect(fetch.mock.calls[0][0]).toBe(
-    '/api/news?q=parks+%26+trails&sortBy=relevancy',
+    '/api/news?q=parks+%26+trails&sortBy=relevancy&page=1',
   )
   expect(result.current.results.data).toEqual({
+    added: null,
     totalResults: 3,
     articles: [
       {
@@ -60,7 +61,7 @@ it('keeps the submitted term while editing, sorts on the server and reuses fresh
   })
   await waitFor(() => expect(result.current.results.isSuccess).toBe(true))
   expect(fetch.mock.calls[1][0]).toBe(
-    '/api/news?q=parks+%26+trails&sortBy=publishedAt',
+    '/api/news?q=parks+%26+trails&sortBy=publishedAt&page=1',
   )
   act(() => result.current.setSort('relevancy'))
   expect(result.current.results.data?.articles).toHaveLength(1)

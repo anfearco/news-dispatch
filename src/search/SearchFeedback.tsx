@@ -17,7 +17,13 @@ export function SearchFeedback({ term, results, onEdit }: SearchFeedbackProps) {
   let announcementOnly = false
   if (term) {
     const { data } = results
-    if (results.isPaused) {
+    if (results.isFetchingNextPage) {
+      title = 'Loading more articles…'
+      announcementOnly = true
+    } else if (results.isFetchNextPageError) {
+      title = results.error.message
+      announcementOnly = true
+    } else if (results.isPaused) {
       title = `Waiting for a connection to search for “${term}”.`
     } else if (results.isFetching) {
       title = data
@@ -35,7 +41,7 @@ export function SearchFeedback({ term, results, onEdit }: SearchFeedbackProps) {
           Try again
         </button>
       )
-    } else if (data && !data.articles.length) {
+    } else if (data && !data.articles.length && !results.hasNextPage) {
       title = 'No articles found'
       context = `0 articles for “${term}”.`
       detail = 'Check the spelling or try a broader topic, like “space”.'
@@ -44,6 +50,10 @@ export function SearchFeedback({ term, results, onEdit }: SearchFeedbackProps) {
           Edit search
         </button>
       )
+    } else if (data && data.added !== null) {
+      title = `${data.added} more ${data.added === 1 ? 'article' : 'articles'} added. ${data.articles.length} shown.`
+      if (!results.hasNextPage) title += ' End of results.'
+      announcementOnly = true
     } else if (data) {
       title = `${data.totalResults.toLocaleString('en-US')} ${data.totalResults === 1 ? 'article' : 'articles'} for “${term}”.`
       announcementOnly = true

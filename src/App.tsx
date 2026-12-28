@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { ChevronDown, ListFilter, Search, X } from 'lucide-react'
 import newsGlobe from './assets/news-globe.svg'
 import { ArticleResult } from './search/ArticleResult'
+import { Pagination } from './search/Pagination'
 import { SearchFeedback } from './search/SearchFeedback'
 import { maxQueryLength, sortOrders, type SortOrder } from './search/parameters'
 import { useNewsSearch } from './search/useNewsSearch'
@@ -155,9 +156,10 @@ export default function App() {
               inputRef.current?.select()
             }}
           />
-          {results.data?.articles.map((article, index) => (
-            <ArticleResult key={`${article.url}-${index}`} article={article} />
+          {results.data?.articles.map((article) => (
+            <ArticleResult key={article.url} article={article} />
           ))}
+          <Pagination key={JSON.stringify([term, sort])} results={results} />
         </section>
       </main>
     </div>

@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
+import newsGlobe from '../assets/news-globe.svg'
 import type { searchNews } from './news'
 import './article-dialog.css'
 
@@ -106,17 +107,20 @@ export function ArticleResult({ article }: { article: Article }) {
   const dateLabel = publishedDate(publishedAt)
   const hasImage = imageUrl && imageUrl !== failedImage
   return (
-    <article
-      aria-label={title}
-      className={hasImage ? 'article with-image' : 'article'}
-    >
-      {hasImage && (
+    <article aria-label={title} className="article">
+      {hasImage ? (
         <img
           className="article-image"
           alt=""
           src={imageUrl}
           loading="lazy"
           onError={() => setFailedImage(imageUrl)}
+        />
+      ) : (
+        <img
+          className="article-image article-placeholder"
+          alt=""
+          src={newsGlobe}
         />
       )}
       <div className="article-meta">

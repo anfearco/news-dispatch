@@ -1,5 +1,7 @@
 import type { SortOrder } from './parameters'
 
+export class ResultLimitError extends Error {}
+
 function object(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
@@ -42,9 +44,10 @@ const errors: Record<number, string> = {
 export async function searchNews(
   q: string,
   sortBy: SortOrder,
+  page: number,
   signal: AbortSignal,
 ) {
-  const params = new URLSearchParams({ q, sortBy })
+  const params = new URLSearchParams({ q, sortBy, page: String(page) })
   let response: Response
   try {
     response = await fetch('/api/news?' + params, { signal })
@@ -57,6 +60,10 @@ export async function searchNews(
       },
     )
   }
+  if (page > 1 && (response.status === 416 || response.status === 426))
+    throw new ResultLimitError(
+      'NewsAPI limits how many articles you can view. Try a more specific search.',
+    )
   if (!response.ok)
     throw new Error(errors[response.status] ?? 'News search failed. Try again.')
   const data: unknown = await response.json()
@@ -64,12 +71,15 @@ export async function searchNews(
     !object(data) ||
     data.status !== 'ok' ||
     !Array.isArray(data.articles) ||
-    typeof data.totalResults !== 'number'
+    typeof data.totalResults !== 'number' ||
+    !Number.isSafeInteger(data.totalResults) ||
+    data.totalResults < 0
   ) {
     throw new Error('Unexpected response from the news service.')
   }
   return {
     articles: data.articles.flatMap(normalizeArticle),
+    rawCount: data.articles.length,
     totalResults: data.totalResults,
   }
 }

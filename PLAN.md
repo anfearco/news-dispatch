@@ -2,6 +2,20 @@
 
 The 240-minute budget includes setup and design. The time ranges are elapsed minutes from the start of the assessment.
 
+## Codex CLI handoff
+
+Read `AGENTS.md` and `DECISIONS.md`, then inspect `git status --short` and the current diff. Preserve existing work, including untracked files. The numbered follow-up checklists below track progress. For a single implementation session, take the first unfinished milestone unless the prompt specifies another.
+
+| Milestone         | Scope                                                   | Done when                                                                                 |
+| ----------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Publication date  | Follow-up 2                                             | A reader can filter, load more, retry and clear a date range without losing their draft.  |
+| Favourite sources | Follow-up 3, then the source and favourite tasks in 4–6 | Starring a source updates all its stories and survives a reload without a new search.     |
+| Visit history     | Remaining tasks in follow-ups 4–6                       | Opening a story updates article and source labels. Clearing history preserves favourites. |
+
+Start each UI change in the linked Dispatch Paper file. Use the existing Geist headings, Karma summaries and Dispatch blue. Keep the text-only masthead, blue arrow hover and focus states, confirmation dialog, globe fallback, English-only results and 20-article pages intact.
+
+At each handoff, verify the changed flow at desktop and phone widths with the keyboard and pointer. Run `npm run lint`, `npm run format:check`, `npm test` and `npm run build`. Mark only verified tasks complete here, record material trade-offs in `DECISIONS.md` and report changed files, checks, any gaps and the next milestone.
+
 ## 0–25 min · Project foundation
 
 - [x] Initialize Git on main and verify that Git ignores local environment files and build output.
@@ -46,20 +60,34 @@ The 240-minute budget includes setup and design. The time ranges are elapsed min
 
 ### 1. Fetch 20 articles per request and add “Load more”
 
-- [ ] Design a “Load more” button below the last result in Paper for desktop and mobile. Include loading, retry and end-of-results states.
-- [ ] Start at page 1. Pass `page` through the search client and validate it as a positive integer in `server/news.ts`. Set `pageSize=20` on the server for every NewsAPI request.
-- [ ] Use TanStack Query’s `useInfiniteQuery` in `useNewsSearch`, keyed by submitted term and sort order. Start from page 1 when either changes and cancel obsolete requests. Editing the draft alone leaves the results intact.
-- [ ] Each click requests one more page. Append unique articles in order, preserve scroll position and announce how many were added. Show “Loading…” and prevent duplicate requests while the page is pending.
-- [ ] Hide the button when the raw page is short or the requested pages cover `totalResults`. Use the API count before filtering invalid or duplicate articles. If a request fails, keep earlier results visible and offer a retry for that page. Explain any API pagination limit and stop requesting further pages.
-- [ ] Test 45 results arriving as 20, 20 and 5, plus exact multiples of 20, empty pages, duplicate articles, rapid clicks, failed requests and search or sort changes during loading.
+- [x] Design the [desktop and mobile pagination states in Paper](https://app.paper.design/file/01MAX3T7P8HZ8MRH74MW8MEVX2/Pa1/bXP), including Load more, loading, retry and end of results.
+- [x] Start at page 1. Pass `page` through the search client and validate it as a positive integer in `server/news.ts`. Set `pageSize=20` on the server for every NewsAPI request.
+- [x] Request English-language articles only. Enforce `language=en` in the proxy for all searches, sort orders and pages, even if a client supplies another language.
+- [x] Show the local globe illustration for missing, invalid or broken article images. Match the dimensions of loaded thumbnails on desktop and mobile.
+- [x] Use TanStack Query’s `useInfiniteQuery` in `useNewsSearch`, keyed by submitted term and sort order. Start from page 1 when either changes and cancel obsolete requests. Editing the draft alone leaves the results intact.
+- [x] Each click requests one more page. Append unique articles in order, preserve scroll position and announce how many were added. Show “Loading…” and prevent duplicate requests while the page is pending.
+- [x] Hide the button when the raw page is short or the requested pages cover `totalResults`. Use the API count before filtering invalid or duplicate articles. If a request fails, keep earlier results visible and offer a retry for that page. Explain any API pagination limit and stop requesting further pages.
+- [x] Test 45 results arriving as 20, 20 and 5, plus exact multiples of 20, empty pages, duplicate articles, rapid clicks, failed requests and search or sort changes during loading.
 
 ### 2. Filter by publication date with a compact dropdown
 
+#### Design and interaction
+
 - [ ] Design the compact dropdown in Paper beside “Sort by” on desktop and below the result count alongside sorting on mobile. Use a native select labelled “Publication date” with “Any time” (default), “Past 24 hours” and “Past 7 days”. Highlight active ranges in Dispatch blue and keep the selected text visible.
-- [ ] Apply changes immediately to the submitted search. Preserve the sort order and any unsubmitted edits. Include the date range in the TanStack Query key, cancel obsolete requests and restart at page 1 when the range changes.
-- [ ] Validate the selected range in the proxy and apply it to the full NewsAPI search. Use the same UTC time window for every 20-article page of that search, including retries. Omit date restrictions for “Any time”.
-- [ ] Announce the filtered result count. If no articles match, keep the dropdown visible and offer “Clear date filter” to return to “Any time” without changing the query or sort order.
-- [ ] Test both time boundaries with a fixed clock, keyboard selection, clearing an empty result, switching ranges during “Load more” and preserving the filter across sorting and pagination.
+- [ ] In `src/App.tsx` and `src/index.css`, keep both controls mounted during range changes, loading, errors and empty filtered results. Revisit the current `sortedTerm` visibility check so filtering works before the first sort.
+- [ ] In `src/search/SearchFeedback.tsx`, announce the filtered count and range. For zero matches, offer “Clear date filter” and restore focus to the date select after clearing. Keep “Edit search” for unfiltered empty results.
+
+#### Search and pagination
+
+- [ ] Define the allowed ranges in `src/search/parameters.ts`. In `src/search/useNewsSearch.ts`, apply a selection immediately to the submitted term. Preserve the draft and sort order. For a filtered search, capture one UTC end time when starting the search and reuse it across sorting, pagination and retries.
+- [ ] In `src/search/news.ts`, send the preset and end time to the proxy. In `server/news.ts`, validate both before fetching and derive the upstream `from` and `to` bounds for the full result set. “Any time” omits both parameters. Keep `language=en` and `pageSize=20` server-controlled.
+- [ ] Include the range and fixed end time in the query key, the cached first-page lookup in `startSearch` and the `Pagination` key. Cancel superseded requests, reset to page 1 and prevent a late response from appending stories or moving focus. Preserve fresh cache reuse for “Any time”.
+
+#### Acceptance checks
+
+- [ ] In `server/news.test.ts`, fix the clock and verify exact UTC bounds for 24 hours and 7 days, unchanged bounds on the next page and retry, no bounds for “Any time”, and rejection of malformed inputs before calling NewsAPI. Check English and page size in every mode.
+- [ ] In `src/search/useNewsSearch.test.tsx`, start loading page 2, change the range and verify cancellation, page 1 and isolation from stale results. Change sort and confirm the selected window remains fixed.
+- [ ] In `src/App.test.tsx`, submit “space”, type “weather” without submitting, then filter “space” to zero results. Clear the filter and verify “space” returns with the same sort, “weather” stays in the field and focus returns to “Publication date”. Check keyboard selection and readable labels at narrow widths in the browser.
 
 ### 3. Design favourite and visit states in Paper
 
