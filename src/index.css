@@ -92,6 +92,15 @@
   font-weight: 700;
   letter-spacing: -0.05em;
 }
+.masthead a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.masthead a:hover,
+.masthead a:focus-visible {
+  color: var(--blue);
+}
 .masthead time {
   font-size: 14px;
   font-weight: 500;

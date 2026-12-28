@@ -22,6 +22,7 @@
 
 ## Search and article interactions
 
+- **Home.** The Dispatch heading links to `/`. A click or Enter returns to the initial search screen without a reload. This clears the draft, submitted query, sort and date filter while keeping the query cache, favorites and history. Enter moves focus to the search field. Tapping the link leaves the mobile keyboard closed. Modified link gestures keep their browser defaults.
 - **Search.** Label the field “Search news”. Enter and Search submit the current text. The example topics are buttons that fill and submit a query. Clear empties the draft and focuses the field. Keep the last submitted results until the next submission.
 - **Language.** The proxy sets `language=en` on every NewsAPI request. Filtering upstream keeps result counts and pagination consistent with the English-only search. Dispatch relies on NewsAPI’s language classification.
 - **Feedback.** Announce the submitted term and result count in a polite status region. Hide loading placeholders from assistive technology. Keep the query editable during a request. “Edit search” selects the text after no matches. “Try again” repeats the failed request after a connection error.

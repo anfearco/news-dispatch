@@ -26,14 +26,14 @@ import { useNewsSearch } from './search/useNewsSearch'
 import { useFavoriteArticles } from './search/useFavoriteArticles'
 import { useVisitHistory } from './search/useVisitHistory'
 
-const topics = ['Space exploration', 'Formula 1', 'AI']
+const topics = ['Colombian coffee', 'Formula 1', 'AI']
 const sortLabels: Record<SortOrder, string> = {
   relevancy: 'Relevance',
   publishedAt: 'Newest first',
   popularity: 'Popularity',
 }
 
-function Masthead() {
+function Masthead({ onHome }: { onHome: (focusSearch: boolean) => void }) {
   const today = new Date()
   const timestamp = [
     today.getFullYear(),
@@ -43,7 +43,28 @@ function Masthead() {
 
   return (
     <header className="masthead">
-      <h1>Dispatch</h1>
+      <h1>
+        <a
+          href="/"
+          aria-label="Dispatch home"
+          onClick={(event) => {
+            if (
+              event.defaultPrevented ||
+              event.button !== 0 ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey
+            )
+              return
+            event.preventDefault()
+            // Keyboard activation goes straight to search. Taps leave the keyboard closed.
+            onHome(event.detail === 0)
+          }}
+        >
+          Dispatch
+        </a>
+      </h1>
       <time dateTime={timestamp}>
         <span className="full-date">
           {today.toLocaleDateString('en-US', { dateStyle: 'full' })}
@@ -60,6 +81,7 @@ export default function App() {
   const {
     draft,
     setDraft,
+    resetSearch,
     term,
     submit,
     sort,
@@ -107,7 +129,13 @@ export default function App() {
 
   return (
     <div className="dispatch">
-      <Masthead />
+      <Masthead
+        onHome={(focusSearch) => {
+          setView('results')
+          resetSearch()
+          if (focusSearch) inputRef.current?.focus()
+        }}
+      />
       <main className={term ? undefined : 'first-visit'}>
         <form
           className="search-form"

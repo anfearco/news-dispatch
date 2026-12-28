@@ -23,6 +23,8 @@ type Search = {
   endTime?: string
 }
 
+const initialSearch: Search = { term: '', sort: 'relevancy', range: 'any' }
+
 function endTimeFor(range: DateRange) {
   return range === 'any' ? undefined : new Date().toISOString()
 }
@@ -48,11 +50,7 @@ function combinePages({ pages }: InfiniteData<NewsPage>) {
 
 export function useNewsSearch() {
   const [draft, setDraft] = useState('')
-  const [search, setSearch] = useState<Search>({
-    term: '',
-    sort: 'relevancy',
-    range: 'any',
-  })
+  const [search, setSearch] = useState(initialSearch)
   const { term, sort, range, endTime } = search
   const queryKey = ['news', search] as const
   const client = useQueryClient()
@@ -105,6 +103,10 @@ export function useNewsSearch() {
   return {
     draft,
     setDraft,
+    resetSearch() {
+      setDraft('')
+      setSearch(initialSearch)
+    },
     term,
     submit,
     sort,

@@ -32,6 +32,72 @@ function favoriteButton(title: string) {
   return screen.getByRole('button', { name: `Favorite article: ${title}` })
 }
 
+function selectCoffeeTopic() {
+  fireEvent.click(screen.getByRole('button', { name: 'Colombian coffee' }))
+}
+
+it('returns home from History, resets search settings and keeps favorites and visits', async () => {
+  const fetch = vi.fn().mockImplementation(() => newsPage(1, 1, 1))
+  vi.stubGlobal('fetch', fetch)
+  mountApp()
+  const home = screen.getByRole('link', { name: 'Dispatch home' })
+  expect(home).toHaveAttribute('href', '/')
+  selectCoffeeTopic()
+  await screen.findByRole('article')
+  fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), {
+    target: { value: 'publishedAt' },
+  })
+  await screen.findByRole('article')
+  fireEvent.change(screen.getByRole('combobox', { name: 'Publication date' }), {
+    target: { value: '3d' },
+  })
+  await screen.findByRole('article')
+  fireEvent.click(favoriteButton('Story 1'))
+  fireEvent.click(screen.getByRole('link', { name: 'Story 1' }))
+  fireEvent.click(screen.getByRole('link', { name: 'Open article' }))
+  fireEvent.click(articleTab('History'))
+  const field = screen.getByRole('searchbox')
+  fireEvent.change(field, { target: { value: 'draft' } })
+
+  fireEvent.click(home)
+  expect(articleTab('Search results')).toHaveAttribute('aria-selected', 'true')
+  expect(field).toHaveValue('')
+  expect(field).toHaveFocus()
+  expect(
+    screen.getByRole('heading', { name: 'What’s in the news?' }),
+  ).toBeVisible()
+  expect(screen.queryByRole('combobox')).toBeNull()
+  expect(screen.queryByRole('article')).toBeNull()
+  expect(fetch).toHaveBeenCalledTimes(3)
+  fireEvent.click(articleTab('History'))
+  expect(screen.getByRole('link', { name: 'Story 1' })).toBeVisible()
+  fireEvent.click(articleTab('Favorite articles'))
+  expect(favoriteButton('Story 1')).toHaveAttribute('aria-pressed', 'true')
+  fireEvent.click(home)
+  selectCoffeeTopic()
+  await screen.findByRole('article')
+  expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue(
+    'relevancy',
+  )
+  expect(
+    screen.getByRole('combobox', { name: 'Publication date' }),
+  ).toHaveValue('any')
+  expect(fetch).toHaveBeenCalledTimes(3)
+})
+
+it('stops a pending search when the reader returns home', () => {
+  const fetch = vi.fn().mockImplementation(() => new Promise(() => {}))
+  vi.stubGlobal('fetch', fetch)
+  mountApp()
+  selectCoffeeTopic()
+  const signal = fetch.mock.calls[0][1].signal
+  expect(signal.aborted).toBe(false)
+  fireEvent.click(screen.getByRole('link', { name: 'Dispatch home' }))
+  expect(signal.aborted).toBe(true)
+  expect(screen.getByRole('button', { name: 'Colombian coffee' })).toBeVisible()
+  expect(screen.getByRole('status')).toBeEmptyDOMElement()
+})
+
 it('navigates to favorite articles without a search and switches back on submission', async () => {
   const fetch = vi.fn().mockResolvedValueOnce(response('New story'))
   vi.stubGlobal('fetch', fetch)
@@ -76,7 +142,7 @@ it('keeps the draft, filters and all loaded pages while starring individual stor
     .mockResolvedValueOnce(newsPage(23, 1, 21))
   vi.stubGlobal('fetch', fetch)
   mountApp()
-  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  selectCoffeeTopic()
   await screen.findByRole('article', { name: 'Story 1' })
   fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), {
     target: { value: 'popularity' },
@@ -98,7 +164,8 @@ it('keeps the draft, filters and all loaded pages while starring individual stor
   expect(favorites).toHaveAccessibleDescription('2 favorite articles')
   fireEvent.click(favorites)
   expect(screen.queryByRole('combobox')).toBeNull()
-  expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+  const panel = within(screen.getByRole('tabpanel'))
+  expect(panel.getAllByRole('link').map((link) => link.textContent)).toEqual([
     'Story 23',
     'Story 3',
   ])
@@ -128,7 +195,7 @@ it('restores a favorite story on reload and persists removal without another req
     )
   vi.stubGlobal('fetch', fetch)
   mountApp()
-  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  selectCoffeeTopic()
   await screen.findByRole('article', { name: 'Space report' })
   fireEvent.click(favoriteButton('Space report'))
   cleanup()
@@ -161,7 +228,7 @@ it('keeps favorites usable and warns when browser storage is blocked', async () 
   vi.stubGlobal('localStorage', { getItem: denied, setItem: denied })
   vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response('Local story')))
   mountApp()
-  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  selectCoffeeTopic()
   await screen.findByRole('article', { name: 'Local story' })
   fireEvent.click(favoriteButton('Local story'))
   expect(screen.getByRole('alert')).toHaveTextContent('until you reload')
@@ -231,7 +298,7 @@ it('submits an example topic and displays each server-sorted result set', async 
   expect(
     screen.getByRole('heading', { name: 'What’s in the news?' }),
   ).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  selectCoffeeTopic()
   const article = await screen.findByRole('article', { name: 'Relevant story' })
   expect(within(article).getByRole('presentation')).toHaveAttribute(
     'src',
@@ -239,7 +306,7 @@ it('submits an example topic and displays each server-sorted result set', async 
   )
   expect(screen.getByRole('heading', { name: '1 article' })).toBeInTheDocument()
   const field = screen.getByRole('searchbox', { name: 'Search news' })
-  expect(field).toHaveValue('Space exploration')
+  expect(field).toHaveValue('Colombian coffee')
   fireEvent.change(field, { target: { value: 'unsubmitted draft' } })
   const sort = screen.getByRole('combobox', { name: 'Sort by' })
   sort.focus()
@@ -255,9 +322,9 @@ it('submits an example topic and displays each server-sorted result set', async 
     await screen.findByRole('link', { name: 'Popular story' }),
   ).toBeInTheDocument()
   expect(fetch.mock.calls.map((call) => call[0])).toEqual([
-    '/api/news?q=Space+exploration&sortBy=relevancy&page=1',
-    '/api/news?q=Space+exploration&sortBy=publishedAt&page=1',
-    '/api/news?q=Space+exploration&sortBy=popularity&page=1',
+    '/api/news?q=Colombian+coffee&sortBy=relevancy&page=1',
+    '/api/news?q=Colombian+coffee&sortBy=publishedAt&page=1',
+    '/api/news?q=Colombian+coffee&sortBy=popularity&page=1',
   ])
   expect(screen.queryByRole('link', { name: 'Relevant story' })).toBeNull()
   expect(field).toHaveValue('unsubmitted draft')
@@ -272,20 +339,20 @@ it('announces a slow search, then lets the reader select and edit their current 
   mountApp()
   const status = screen.getByRole('status')
   expect(status).toBeEmptyDOMElement()
-  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
-  expect(status).toHaveTextContent('Searching for “Space exploration”')
+  selectCoffeeTopic()
+  expect(status).toHaveTextContent('Searching for “Colombian coffee”')
   expect(screen.queryByRole('article')).toBeNull()
   const field = screen.getByRole<HTMLInputElement>('searchbox', {
     name: 'Search news',
   })
   fireEvent.change(field, { target: { value: 'coastal flooding' } })
-  expect(status).toHaveTextContent('Searching for “Space exploration”')
+  expect(status).toHaveTextContent('Searching for “Colombian coffee”')
   finish(Response.json({ status: 'ok', totalResults: 0, articles: [] }))
   const edit = await screen.findByRole('button', { name: 'Edit search' })
   expect(
     screen.getByRole('heading', { name: 'No articles found' }),
   ).toBeInTheDocument()
-  expect(status).toHaveTextContent('0 articles for “Space exploration”')
+  expect(status).toHaveTextContent('0 articles for “Colombian coffee”')
   expect(status).toHaveTextContent(
     'Check the spelling or try a broader topic, like',
   )
@@ -308,10 +375,10 @@ it('retains cached articles through a slow refresh, failure and explicit retry',
     .mockResolvedValueOnce(response('Updated report'))
   vi.stubGlobal('fetch', fetch)
   const client = mountApp()
-  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  selectCoffeeTopic()
   const first = await screen.findByRole('link', { name: 'First report' })
   const status = screen.getByRole('status')
-  expect(status).toHaveTextContent('1 article for “Space exploration”')
+  expect(status).toHaveTextContent('1 article for “Colombian coffee”')
   fireEvent.click(screen.getByRole('button', { name: 'Search' }))
   expect(fetch).toHaveBeenCalledTimes(1)
   await act(async () => {
@@ -319,9 +386,7 @@ it('retains cached articles through a slow refresh, failure and explicit retry',
   })
   fireEvent.click(screen.getByRole('button', { name: 'Search' }))
   await waitFor(() =>
-    expect(status).toHaveTextContent(
-      'Updating results for “Space exploration”',
-    ),
+    expect(status).toHaveTextContent('Updating results for “Colombian coffee”'),
   )
   expect(first).toBeInTheDocument()
   failRefresh(new TypeError('Failed to fetch'))
@@ -338,9 +403,9 @@ it('retains cached articles through a slow refresh, failure and explicit retry',
     await screen.findByRole('link', { name: 'Updated report' }),
   ).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'First report' })).toBeNull()
-  expect(status).toHaveTextContent('1 article for “Space exploration”')
+  expect(status).toHaveTextContent('1 article for “Colombian coffee”')
   expect(fetch.mock.calls.map(([url]) => url)).toEqual(
-    Array(3).fill('/api/news?q=Space+exploration&sortBy=relevancy&page=1'),
+    Array(3).fill('/api/news?q=Colombian+coffee&sortBy=relevancy&page=1'),
   )
 })
 
@@ -350,14 +415,14 @@ it('displays the rate-limit reason for a failed first search', async () => {
     .mockResolvedValueOnce(new Response(null, { status: 429 }))
   vi.stubGlobal('fetch', fetch)
   mountApp()
-  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  selectCoffeeTopic()
   expect(
     await screen.findByRole('button', { name: 'Try again' }),
   ).toBeInTheDocument()
   expect(
     screen.getByRole('heading', { name: 'Couldn’t load articles' }),
   ).toBeInTheDocument()
-  expect(screen.getByRole('status')).toHaveTextContent('“Space exploration”')
+  expect(screen.getByRole('status')).toHaveTextContent('“Colombian coffee”')
   expect(screen.getByRole('status')).toHaveTextContent(
     'The news request limit has been reached.',
   )
@@ -378,7 +443,7 @@ function newsPage(start: number, size: number, total: number) {
 async function startPagination(fetch: ReturnType<typeof vi.fn>) {
   vi.stubGlobal('fetch', fetch)
   mountApp()
-  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  selectCoffeeTopic()
   return screen.findByRole('button', { name: 'Load more' })
 }
 
@@ -417,7 +482,7 @@ it('appends 20, 20 and 5 articles in order and blocks repeated clicks while load
   expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull()
   expect(fetch.mock.calls.map(([url]) => url)).toEqual(
     [1, 2, 3].map(
-      (n) => '/api/news?q=Space+exploration&sortBy=relevancy&page=' + n,
+      (n) => '/api/news?q=Colombian+coffee&sortBy=relevancy&page=' + n,
     ),
   )
 })
@@ -510,7 +575,7 @@ it.each(['term', 'sort'])(
     expect(screen.getAllByRole('article')).toHaveLength(1)
     if (change === 'sort')
       fireEvent.change(sort, { target: { value: 'relevancy' } })
-    else search('Space exploration')
+    else search('Colombian coffee')
     await screen.findByText('Showing 20 of 80 articles')
     expect(screen.getAllByRole('article')).toHaveLength(20)
     expect(fetch).toHaveBeenCalledTimes(4)
@@ -585,7 +650,7 @@ it('shows a single star per article and keeps stories from the same publisher in
   )
   vi.stubGlobal('fetch', fetch)
   mountApp()
-  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  selectCoffeeTopic()
   const first = await screen.findByRole('article', { name: 'Morning' })
   expect(within(first).getByRole('button')).toBe(favoriteButton('Morning'))
   expect(within(first).getByText('Dispatch Wire')).toBeVisible()
@@ -691,7 +756,7 @@ it('shares visits between tabs and clears only history after confirmation, even 
   const fetch = vi.fn().mockResolvedValueOnce(newsPage(1, 2, 2))
   vi.stubGlobal('fetch', fetch)
   mountApp()
-  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  selectCoffeeTopic()
   await screen.findByRole('article', { name: 'Story 1' })
   fireEvent.click(favoriteButton('Story 1'))
   fireEvent.click(favoriteButton('Story 2'))
@@ -755,7 +820,7 @@ it('keeps visit labels usable in memory when storage is blocked', async () => {
   })
   vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(newsPage(1, 2, 2)))
   mountApp()
-  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  selectCoffeeTopic()
   fireEvent.click(await screen.findByRole('link', { name: 'Story 1' }))
   fireEvent.click(screen.getByRole('link', { name: 'Open article' }))
   expect(screen.getByText('Opened')).toBeVisible()
@@ -805,7 +870,7 @@ it('shows only opened stories, restores the original links and moves repeat visi
     screen
       .getAllByRole('article')
       .map((article) => article.getAttribute('aria-label'))
-  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  selectCoffeeTopic()
   await screen.findByRole('link', { name: 'Lunar survey' })
   expect(screen.queryByRole('tab', { name: 'History' })).toBeNull()
   open('Lunar survey')
@@ -818,7 +883,7 @@ it('shows only opened stories, restores the original links and moves repeat visi
   ).toHaveLength(2)
   expect(screen.getByText('The Journal')).toBeVisible()
   expect(localStorage.getItem('dispatch.visitHistory.v1')).not.toMatch(
-    /Space exploration|summary|image.jpg/,
+    /Colombian coffee|summary|image.jpg/,
   )
   open('Lunar survey')
   expect(titles()).toEqual(['Lunar survey', 'Another mission'])
@@ -841,7 +906,7 @@ it('uses only available tabs for keyboard navigation and returns to results on a
   fireEvent.keyDown(results, { key: 'ArrowLeft' })
   expect(favorites).toHaveFocus()
   fireEvent.keyDown(favorites, { key: 'Home' })
-  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  selectCoffeeTopic()
   fireEvent.click(await screen.findByRole('link', { name: 'Story 1' }))
   fireEvent.click(screen.getByRole('link', { name: 'Open article' }))
   const history = articleTab('History')
