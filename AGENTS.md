@@ -1,4 +1,4 @@
-# Working on Dispatch
+# Working on News Dispatch
 
 Use PLAN.md to choose the next assessment task. Design the interface in Paper.design before implementing search or adding shadcn/ui components. Read DECISIONS.md when changing request handling, state ownership, or link behavior.
 

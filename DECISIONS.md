@@ -1,4 +1,4 @@
-# Dispatch architecture decisions
+# News Dispatch architecture decisions
 
 ## Scaffold choices
 
@@ -22,9 +22,9 @@
 
 ## Search and article interactions
 
-- **Home.** The Dispatch heading links to `/`. A click or Enter returns to the initial search screen without a reload. This clears the draft, submitted query, sort and date filter while keeping the query cache, favorites and history. Enter moves focus to the search field. Tapping the link leaves the mobile keyboard closed. Modified link gestures keep their browser defaults.
+- **Home.** The News Dispatch heading links to `/`. A click or Enter returns to the initial search screen without a reload. This clears the draft, submitted query, sort and date filter while keeping the query cache, favorites and history. Enter moves focus to the search field. Tapping the link leaves the mobile keyboard closed. Modified link gestures keep their browser defaults.
 - **Search.** Label the field “Search news”. Enter and Search submit the current text. The example topics are buttons that fill and submit a query. Clear empties the draft and focuses the field. Keep the last submitted results until the next submission.
-- **Language.** The proxy sets `language=en` on every NewsAPI request. Filtering upstream keeps result counts and pagination consistent with the English-only search. Dispatch relies on NewsAPI’s language classification.
+- **Language.** The proxy sets `language=en` on every NewsAPI request. Filtering upstream keeps result counts and pagination consistent with the English-only search. News Dispatch relies on NewsAPI’s language classification.
 - **Feedback.** Announce the submitted term and result count in a polite status region. Hide loading placeholders from assistive technology. Keep the query editable during a request. “Edit search” selects the text after no matches. “Try again” repeats the failed request after a connection error.
 - **Sort.** Label the control “Sort by” at both widths. Offer Relevance (default), Newest first and Popularity. A native select exposes the current choice and uses the platform’s keyboard and selection behavior. Choosing another option reorders the submitted search even if the draft has changed. Escape closes the menu without changing the order and returns focus to the control.
 - **Pagination.** The proxy validates a positive page number and fixes the page size at 20. A single infinite query owns the pages for each submitted term and sort order. Switching searches or sort orders starts at page one and can reuse its cached first page. Additional pages load only on request, which keeps API use predictable.
@@ -52,10 +52,10 @@ Publisher preferences in `dispatch.favouriteSources.v1` contain only hostnames. 
 
 ## Visit history
 
-Both Search results and Favorite articles use the same visit history in App. “Opened” means the reader activated the confirmation link or opened the original link with Ctrl/Cmd-click or middle-click. Dispatch cannot verify whether the publisher loaded the page or the reader read it. Hovering, dismissing a dialog and opening a context menu record nothing. The browser does not expose which context-menu command the reader chose.
+Both Search results and Favorite articles use the same visit history in App. “Opened” means the reader activated the confirmation link or opened the original link with Ctrl/Cmd-click or middle-click. News Dispatch cannot verify whether the publisher loaded the page or the reader read it. Hovering, dismissing a dialog and opening a context menu record nothing. The browser does not expose which context-menu command the reader chose.
 
 Keep the 500 most recently opened distinct stories in `dispatch.visitHistory.v1`. Match visits with the same normalized URL key as favorites. Derive “Source visited” from retained stories, so the label disappears when the last visit to that publisher expires. Ignore a leading `www.` and keep other subdomains distinct. An opened story shows only “Opened”.
 
 Show **History** once there is at least one visit. Each row shows the publisher, local opening time and headline. Reopening a story moves it to the top. Store the headline, publisher and original URL alongside the identity keys and timestamp so the list works after a reload without another NewsAPI request. Exclude search terms, summaries, images and article bodies. For older visits without headlines, display the stored URL. Only restore an original destination if it matches the normalized article key.
 
-Keep **Clear history** inside the History panel. The confirmation focuses Cancel first. Clearing removes only the visit entry. When the tab disappears, select Search results and restore keyboard focus there. Other open Dispatch windows refresh their history on browser storage changes. If saving or removing history fails, keep the change in memory and warn the reader that reloading may discard it.
+Keep **Clear history** inside the History panel. The confirmation focuses Cancel first. Clearing removes only the visit entry. When the tab disappears, select Search results and restore keyboard focus there. Other open News Dispatch windows refresh their history on browser storage changes. If saving or removing history fails, keep the change in memory and warn the reader that reloading may discard it.

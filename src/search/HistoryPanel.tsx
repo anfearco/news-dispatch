@@ -38,8 +38,8 @@ export function HistoryPanel({ visits, onVisit, onClear }: HistoryPanelProps) {
           onClose={() => clearButton.current?.focus({ preventScroll: true })}
           onConfirm={onClear}
         >
-          This removes all visits from Dispatch in this browser. Your favorite
-          articles will be kept.
+          This removes all visits from News Dispatch in this browser. Your
+          favorite articles will be kept.
         </ConfirmationDialog>
       </div>
       {visits.map((visit) => (

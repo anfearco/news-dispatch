@@ -46,7 +46,7 @@ function Masthead({ onHome }: { onHome: (focusSearch: boolean) => void }) {
       <h1>
         <a
           href="/"
-          aria-label="Dispatch home"
+          aria-label="News Dispatch home"
           onClick={(event) => {
             if (
               event.defaultPrevented ||
@@ -62,7 +62,7 @@ function Masthead({ onHome }: { onHome: (focusSearch: boolean) => void }) {
             onHome(event.detail === 0)
           }}
         >
-          Dispatch
+          News Dispatch
         </a>
       </h1>
       <time dateTime={timestamp}>

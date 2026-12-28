@@ -40,7 +40,8 @@ it('returns home from History, resets search settings and keeps favorites and vi
   const fetch = vi.fn().mockImplementation(() => newsPage(1, 1, 1))
   vi.stubGlobal('fetch', fetch)
   mountApp()
-  const home = screen.getByRole('link', { name: 'Dispatch home' })
+  const home = screen.getByRole('link', { name: 'News Dispatch home' })
+  expect(home).toHaveTextContent(/^News Dispatch$/)
   expect(home).toHaveAttribute('href', '/')
   selectCoffeeTopic()
   await screen.findByRole('article')
@@ -92,7 +93,7 @@ it('stops a pending search when the reader returns home', () => {
   selectCoffeeTopic()
   const signal = fetch.mock.calls[0][1].signal
   expect(signal.aborted).toBe(false)
-  fireEvent.click(screen.getByRole('link', { name: 'Dispatch home' }))
+  fireEvent.click(screen.getByRole('link', { name: 'News Dispatch home' }))
   expect(signal.aborted).toBe(true)
   expect(screen.getByRole('button', { name: 'Colombian coffee' })).toBeVisible()
   expect(screen.getByRole('status')).toBeEmptyDOMElement()
@@ -791,7 +792,9 @@ it('shares visits between tabs and clears only history after confirmation, even 
   fireEvent.click(articleTab('History'))
   fireEvent.click(clear())
   const prompt = screen.getByRole('dialog', { name: 'Clear visit history?' })
-  expect(prompt).toHaveAccessibleDescription(/favorite articles will be kept/)
+  expect(prompt).toHaveAccessibleDescription(
+    /News Dispatch.*favorite articles will be kept/,
+  )
   fireEvent.click(within(prompt).getByRole('button', { name: 'Clear history' }))
   expect(articleTab('Search results')).toHaveFocus()
   expect(articleTab('Search results')).toHaveAttribute('aria-selected', 'true')

@@ -79,7 +79,7 @@ it.each(['{', '{}'])(
   },
 )
 
-it('does not restore visits cleared in another Dispatch window', () => {
+it('does not restore visits cleared in another News Dispatch window', () => {
   const { result } = renderHook(useVisitHistory)
   function notifyStorageChange() {
     act(() => {

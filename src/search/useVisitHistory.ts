@@ -73,7 +73,7 @@ export function useVisitHistory() {
     [visits],
   )
 
-  // A second Dispatch window should not restore cleared visits on its next open.
+  // A second News Dispatch window should not restore cleared visits on its next open.
   useEffect(() => {
     function syncHistory(event: StorageEvent) {
       if (event.key !== storageKey && event.key !== null) return

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Dispatch · Typography preview</title>
+    <title>News Dispatch · Typography preview</title>
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Karma:wght@400&amp;display=swap"
@@ -45,6 +45,7 @@
       }
       time {
         font-size: 14px;
+        white-space: nowrap;
         color: #424853;
         font-weight: 500;
       }
@@ -166,7 +167,7 @@
           height: 78px;
         }
         h1 {
-          font-size: 30px;
+          font-size: clamp(24px, 8vw, 30px);
         }
         time,
         .meta {
@@ -249,7 +250,7 @@
   </head>
   <body>
     <header>
-      <h1>Dispatch</h1>
+      <h1>News Dispatch</h1>
       <time datetime="2026-12-27"
         ><span class="long">Sunday, December 27, 2026</span
         ><span class="short">Dec 27, 2026</span></time

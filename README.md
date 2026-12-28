@@ -1,12 +1,12 @@
 <img src="./src/assets/news-globe.svg" width="112" align="right" alt="" />
 
-# Dispatch
+# News Dispatch
 
-I built Dispatch for a frontend assessment. I wanted to make it easy to look up a topic, see what different publications are saying about it, and open a few articles without losing my place in the results.
+I built News Dispatch for a frontend assessment. I wanted to make it easy to look up a topic, see what different publications are saying about it, and open a few articles without losing my place in the results.
 
 I used React 19, TypeScript, Vite, and Tailwind CSS. The articles come from NewsAPI.
 
-## Running Dispatch locally
+## Running News Dispatch locally
 
 You’ll need npm, Node.js 24 or newer, and a [free NewsAPI key](https://newsapi.org/register). If you’re using Node.js 22, make sure you’re on 22.13 or higher.
 
@@ -25,21 +25,23 @@ npm run dev
 
 Open the URL Vite prints in the terminal, usually [http://localhost:5173](http://localhost:5173). If you change the key while the app is running, restart the dev server.
 
-That’s all you need to run Dispatch. I added a small [`/api/news` endpoint](server/news.ts) to Vite’s dev server to keep the API key out of the browser.
+That’s all you need to run News Dispatch. I added a small [`/api/news` endpoint](server/news.ts) to Vite’s dev server to keep the API key out of the browser.
 
 ## A few things to try
 
 If you follow F1 like I do, try **Formula 1** on the home screen.
 
-- Choose **Past 3 days** and sort by **Newest first**. Dispatch requests 20 English-language articles at a time. **Load more** adds to the list so you can keep scrolling.
+- Choose **Past 3 days** and sort by **Newest first**. News Dispatch requests 20 English-language articles at a time. **Load more** adds to the list so you can keep scrolling.
 - Start typing a different topic, but wait to hit Enter. You can still sort and filter the Formula 1 results without losing what you typed.
 - Click a headline or the arrow next to it. You’ll see which site you’re about to visit. Press Escape to go back to the headline or choose **Open article** to read it in a new tab.
 - Star an article and check **Favorite articles**. Once you’ve opened a story, you’ll also see **History**. Both lists are saved in your browser. Clearing your history keeps your favorites.
-- Click **Dispatch** at the top to go back home and start a new search. Your favorites and history stay put.
+- Click **News Dispatch** at the top to go back home and start a new search. Your favorites and history stay put.
 
 ## How I approached it
 
-I started with the desktop and mobile layouts in Paper. I used Codex to help break down the work, implement features, and write tests. I focused on search, error handling, and keyboard navigation first, then added favorites and history.
+I designed the desktop and mobile layouts for News Dispatch in Paper.design, [see design here,](https://app.paper.design/file/01MAX3T7P8HZ8MRH74MW8MEVX2/Pa1) before I started coding.
+
+I used Codex to help break down the work, implement features, and write tests. I focused on search, error handling, and keyboard navigation first, then added favorites and history.
 
 I kept the search form simple. You can type as much as you want without using up API requests. [TanStack Query](src/search/useNewsSearch.ts) treats results as fresh for five minutes. If **Load more** fails, you can retry just that page.
 

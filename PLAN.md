@@ -1,4 +1,4 @@
-# Dispatch · four-hour implementation checklist
+# News Dispatch · four-hour implementation checklist
 
 The 240-minute budget includes setup and design. The time ranges are elapsed minutes from the start of the assessment.
 
@@ -12,7 +12,7 @@ Read `AGENTS.md` and `DECISIONS.md`, then inspect `git status --short` and the c
 | Favorite articles | Follow-ups 3–7    | One star per story adds or removes it from Favorite articles. The list survives a reload.                   |
 | Visit history     | Follow-ups 4–6, 8 | History appears after the first open. Readers can revisit stories and clear visits while keeping favorites. |
 
-Start each UI change in the linked Dispatch Paper file. Use the existing Geist headings, Karma summaries and Dispatch blue. Keep the text-only masthead, blue arrow hover and focus states, confirmation dialog, globe fallback, English-only results and 20-article pages intact.
+Start each UI change in the linked News Dispatch Paper file. Use the existing Geist headings, Karma summaries and News Dispatch blue. Keep the text-only masthead, blue arrow hover and focus states, confirmation dialog, globe fallback, English-only results and 20-article pages intact.
 
 At each handoff, verify the changed flow at desktop and phone widths with the keyboard and pointer. Run `npm run lint`, `npm run format:check`, `npm test` and `npm run build`. Mark only verified tasks complete here, record material trade-offs in `DECISIONS.md` and report changed files, checks, any gaps and the next milestone.
 
@@ -28,7 +28,7 @@ At each handoff, verify the changed flow at desktop and phone widths with the ke
 - [x] Sketch initial, pending, empty, error and success states, including an article with missing media.
 - [x] Specify confirmation copy, focus placement and keyboard dismissal before implementing the interface.
 
-[Dispatch in Paper](https://app.paper.design/file/01MAX3T7P8HZ8MRH74MW8MEVX2/Pa1) contains the desktop and mobile layouts and mobile feedback states. Stories, illustrations and counts are sample content. Artboards 08 and 09 are unfinished. See [interaction decisions](DECISIONS.md#search-and-article-interactions) for the sort menu and confirmation dialog.
+[News Dispatch in Paper](https://app.paper.design/file/01MAX3T7P8HZ8MRH74MW8MEVX2/Pa1) contains the desktop and mobile layouts and mobile feedback states. Stories, illustrations and counts are sample content. Artboards 08 and 09 are unfinished. See [interaction decisions](DECISIONS.md#search-and-article-interactions) for the sort menu and confirmation dialog.
 
 ## 55–110 min · Search and request lifecycle
 
@@ -73,7 +73,7 @@ At each handoff, verify the changed flow at desktop and phone widths with the ke
 
 #### Design and interaction
 
-- [x] Design the [compact dropdown in Paper](https://app.paper.design/file/01MAX3T7P8HZ8MRH74MW8MEVX2/Pa1/aZL) beside “Sort by” on desktop and below the result count alongside sorting on mobile. Use a native select labelled “Publication date” with “Any time” (default), “Past 3 days” and “Past 7 days”. Highlight active ranges in Dispatch blue and keep the selected text visible.
+- [x] Design the [compact dropdown in Paper](https://app.paper.design/file/01MAX3T7P8HZ8MRH74MW8MEVX2/Pa1/aZL) beside “Sort by” on desktop and below the result count alongside sorting on mobile. Use a native select labelled “Publication date” with “Any time” (default), “Past 3 days” and “Past 7 days”. Highlight active ranges in News Dispatch blue and keep the selected text visible.
 - [x] In `src/App.tsx` and `src/index.css`, keep both controls mounted during range changes, loading, errors and empty filtered results. Revisit the current `sortedTerm` visibility check so filtering works before the first sort.
 - [x] In `src/search/SearchFeedback.tsx`, announce the filtered count and range. For zero matches, offer “Clear date filter” and restore focus to the date select after clearing. Keep “Edit search” for unfiltered empty results.
 
@@ -95,9 +95,9 @@ Verified in Chromium at 320, 390 and 1440 pixels with keyboard and pointer input
 
 Use the [article star and tabs](https://app.paper.design/file/01MAX3T7P8HZ8MRH74MW8MEVX2/Pa1/a13C) for favorites. The [earlier visit history concept](https://app.paper.design/file/01MAX3T7P8HZ8MRH74MW8MEVX2/Pa1/a13B) still illustrates the visit labels and clear history flow. Its publisher stars are retired.
 
-Favorites and visits stay in this browser without additional NewsAPI calls. A favorite is an explicit choice. A visit records an attempt to open an article from Dispatch, with no claim that the page loaded or the user read it.
+Favorites and visits stay in this browser without additional NewsAPI calls. A favorite is an explicit choice. A visit records an attempt to open an article from News Dispatch, with no claim that the page loaded or the user read it.
 
-- [x] Place one star button beside the open-article arrow. Use an outline by default and a filled Dispatch-blue star for a favorite article. Keep the existing top-right arrow dedicated to opening the article.
+- [x] Place one star button beside the open-article arrow. Use an outline by default and a filled blue star for a favorite article. Keep the existing top-right arrow dedicated to opening the article.
 - [x] Show “Opened” on articles the user has opened. On other stories from the same publisher, show “Source visited” instead. Keep the star independent of both labels.
 - [x] Check desktop and mobile layouts with long publisher names, missing dates and no image. Include a visible “Clear history” action with confirmation that explains favorites will be kept.
 
@@ -112,8 +112,8 @@ Favorites and visits stay in this browser without additional NewsAPI calls. A fa
 
 - [x] In `ArticleResult`, use a native toggle button with a stable accessible name such as “Favorite article” followed by the headline and `aria-pressed`. Toggling it updates the selected article and the count immediately without opening a dialog, changing sort order or refetching.
 - [x] In `ArticleHeadline`, record a visit when the user activates “Open article” in the dialog. Opening the dialog, cancelling, pressing Escape and hovering must leave history unchanged.
-- [x] Also record direct Ctrl/Cmd-click and middle-click opens on the headline or arrow while preserving native navigation. Leave context-menu actions untracked because Dispatch cannot observe the chosen command. Keep the existing keyboard focus restoration.
-- [x] Clear only Dispatch visit records when the user confirms “Clear history”. Remove both visit labels immediately and keep favorites intact.
+- [x] Also record direct Ctrl/Cmd-click and middle-click opens on the headline or arrow while preserving native navigation. Leave context-menu actions untracked because News Dispatch cannot observe the chosen command. Keep the existing keyboard focus restoration.
+- [x] Clear only News Dispatch visit records when the user confirms “Clear history”. Remove both visit labels immediately and keep favorites intact.
 
 ### 6. Verify before handoff
 
