@@ -122,9 +122,13 @@
 .query-field > svg {
   flex-shrink: 0;
 }
-.query-field input {
+.query-entry {
+  position: relative;
   flex: 1;
   min-width: 0;
+}
+.query-field input {
+  width: 100%;
   min-height: 54px;
   font-size: 18px;
   letter-spacing: -0.01em;
@@ -138,6 +142,23 @@
 }
 .query-field input::placeholder {
   color: var(--muted-ink);
+}
+.wide-search-hint {
+  display: none;
+}
+@media (min-width: 851px) {
+  .first-visit input::placeholder {
+    color: transparent;
+  }
+  .wide-search-hint {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+  }
 }
 .clear-search {
   display: grid;
@@ -158,10 +179,6 @@
   background: #123ba9;
 }
 
-.search-intro {
-  border-top: 1px solid var(--rule);
-  padding-block: 52px;
-}
 .dispatch h2,
 .dispatch h3 {
   font-size: 30px;
@@ -170,27 +187,41 @@
   line-height: 1.16;
   overflow-wrap: anywhere;
 }
-.search-intro p {
-  margin-top: 10px;
-  font-size: 17px;
-  color: var(--secondary-ink);
+.search-intro {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  padding-top: min(132px, 15vh);
+  text-align: center;
+}
+.search-intro h2 {
+  font-size: 54px;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+.first-visit .search-form {
+  max-width: 780px;
+  margin-inline: auto;
 }
 .topic-list {
   display: flex;
+  align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 22px;
-}
-.topic {
-  min-height: 40px;
-  padding: 6px 14px;
-  border: 1px solid var(--rule);
-  border-radius: 7px;
-  color: var(--blue);
+  gap: 4px 18px;
+  color: var(--muted-ink);
   font-size: 15px;
-  font-weight: 500;
 }
-.topic:hover,
+.topic-suggestion {
+  min-height: 24px;
+  color: var(--blue);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.topic-suggestion:hover {
+  color: #123ba9;
+}
 .sort-field:hover {
   background: #f5f7fc;
 }
@@ -213,7 +244,7 @@
 .sort-field select {
   appearance: none;
   height: 42px;
-  border: 1px solid var(--rule);
+  border: 1px solid #8a929e;
   border-radius: inherit;
   padding: 0 34px 0 42px;
   font-weight: 500;
@@ -377,7 +408,19 @@
     font-size: 17px;
   }
   .search-intro {
-    padding-block: 32px;
+    padding-top: min(103px, 13vh);
+    gap: 22px;
+  }
+  .search-intro img {
+    width: 164px;
+  }
+  .first-visit .search-intro h2 {
+    font-size: clamp(29px, 9.25vw, 36px);
+    line-height: 1.28;
+  }
+  .topic-list {
+    gap: 4px 11px;
+    font-size: 13px;
   }
 }
 @media (max-width: 360px) {

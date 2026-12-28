@@ -1,0 +1,59 @@
+.article-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: clamp(20px, 5vw, 32px);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 12px 48px rgb(21 23 28 / 15%);
+}
+
+.article-dialog::backdrop {
+  background: rgb(21 23 28 / 45%);
+}
+
+.article-dialog p {
+  margin-block: 12px 24px;
+  color: var(--secondary-ink);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.article-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.article-dialog-actions > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 7px;
+  font-weight: 600;
+}
+
+.article-dialog-actions button {
+  border: 1px solid var(--rule);
+}
+
+.article-dialog-actions button:hover {
+  background: #f5f7fc;
+}
+
+.article-dialog-actions a {
+  color: white;
+  background: var(--blue);
+}
+
+.article-dialog-actions a:hover {
+  background: #123ba9;
+}

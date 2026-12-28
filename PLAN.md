@@ -27,17 +27,17 @@ The 240-minute budget includes setup and design. The time ranges are elapsed min
 
 - [x] Implement the designed form and responsive results with images, titles and descriptions.
 - [x] Connect relevance, date and popularity to the upstream sort values. Render the corresponding result set after each change.
-- [ ] Exercise the loading, refresh, empty and error states under network throttling and with missing images.
+- [x] Exercise the loading, refresh, empty and error states under network throttling and with missing images.
 
 ## 165–195 min · External navigation and accessibility
 
-- [ ] Confirm ordinary article navigation. Verify keyboard activation, dismissal and focus restoration.
-- [ ] Verify real link destinations, context menus, middle-click and modifier-click.
-- [ ] Check narrow-screen reflow, accessible names, contrast and announcements of search status.
+- [x] Confirm ordinary article navigation. Verify keyboard activation, dismissal and focus restoration.
+- [x] Verify real link destinations, context menus, middle-click and modifier-click.
+- [x] Check narrow-screen reflow, accessible names, contrast and announcements of search status.
 
 ## 195–240 min · Verification and interview handoff
 
 - [x] Verify the development endpoint with a local API key. A live search for `climate` returned HTTP 200 and an article list.
-- [ ] Run deterministic tests for rapid searches, caching, sorting, errors and confirmation, then verify the full flow in the browser.
-- [ ] Reserve the last 15 minutes for lint, formatting, tests, a production build and a walkthrough of the trade-offs.
-- [ ] Optional, only with time left before the final checks, implement a favorite source or reading history and verify persistence. Otherwise record it as deferred.
+- [x] Run deterministic tests for rapid searches, caching, sorting, errors and confirmation, then verify the full flow in the browser.
+- [x] Reserve the last 15 minutes for lint, formatting, tests, a production build and a walkthrough of the trade-offs.
+- [x] Defer favorite sources and reading history to keep the assessment focused on search and accessible navigation.

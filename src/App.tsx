@@ -1,14 +1,12 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { ChevronDown, ListFilter, Search, X } from 'lucide-react'
+import newsGlobe from './assets/news-globe.svg'
 import { ArticleResult } from './search/ArticleResult'
+import { SearchFeedback } from './search/SearchFeedback'
 import { maxQueryLength, sortOrders, type SortOrder } from './search/parameters'
 import { useNewsSearch } from './search/useNewsSearch'
 
-const topics = [
-  'Space exploration',
-  'Climate change',
-  'Artificial intelligence',
-]
+const topics = ['Space exploration', 'Formula 1', 'AI']
 const sortLabels: Record<SortOrder, string> = {
   relevancy: 'Relevance',
   publishedAt: 'Newest first',
@@ -42,12 +40,20 @@ export default function App() {
   const { draft, setDraft, term, submit, sort, setSort, results } =
     useNewsSearch()
   const inputRef = useRef<HTMLInputElement>(null)
-  const count = results.data?.totalResults
+  const [sortedTerm, setSortedTerm] = useState('')
+  const hasArticles = Boolean(results.data?.articles.length)
+  const count = hasArticles ? results.data?.totalResults : undefined
 
   return (
     <div className="dispatch">
       <Masthead />
-      <main>
+      <main className={term ? undefined : 'first-visit'}>
+        {!term && (
+          <div className="search-intro">
+            <img src={newsGlobe} width="205" height="123" alt="" />
+            <h2>What’s in the news?</h2>
+          </div>
+        )}
         <form
           className="search-form"
           role="search"
@@ -58,18 +64,25 @@ export default function App() {
         >
           <div className="query-field">
             <Search aria-hidden="true" size={22} />
-            <label className="sr-only" htmlFor="news-query">
-              Search news
-            </label>
-            <input
-              id="news-query"
-              type="search"
-              placeholder="Search news"
-              ref={inputRef}
-              value={draft}
-              maxLength={maxQueryLength}
-              onChange={(event) => setDraft(event.target.value)}
-            />
+            <div className="query-entry">
+              <label className="sr-only" htmlFor="news-query">
+                Search news
+              </label>
+              <input
+                id="news-query"
+                type="search"
+                placeholder="Search news"
+                ref={inputRef}
+                value={draft}
+                maxLength={maxQueryLength}
+                onChange={(event) => setDraft(event.target.value)}
+              />
+              {!term && !draft && (
+                <span className="wide-search-hint" aria-hidden="true">
+                  Search for a topic, person, or place
+                </span>
+              )}
+            </div>
             {draft && (
               <button
                 className="clear-search"
@@ -88,27 +101,25 @@ export default function App() {
             Search
           </button>
         </form>
-        {!term ? (
-          <section className="search-intro" aria-labelledby="intro-title">
-            <h2 id="intro-title">Search the news</h2>
-            <p>Enter a keyword or try a topic to find articles.</p>
-            <div className="topic-list">
-              {topics.map((topic) => (
-                <button
-                  className="topic"
-                  type="button"
-                  key={topic}
-                  onClick={() => submit(topic)}
-                >
-                  {topic}
-                </button>
-              ))}
-            </div>
-          </section>
-        ) : (
-          <section aria-labelledby="result-count">
+        {!term && (
+          <div className="topic-list">
+            <span>Try</span>
+            {topics.map((topic) => (
+              <button
+                className="topic-suggestion"
+                type="button"
+                key={topic}
+                onClick={() => submit(topic)}
+              >
+                {topic}
+              </button>
+            ))}
+          </div>
+        )}
+        <section aria-label={term ? 'Search results' : undefined}>
+          {term && (hasArticles || sortedTerm === term) && (
             <div className="results-header">
-              <h2 id="result-count">
+              <h2>
                 {count === undefined
                   ? 'Search results'
                   : `${count.toLocaleString('en-US')} ${count === 1 ? 'article' : 'articles'}`}
@@ -120,9 +131,10 @@ export default function App() {
                   <select
                     id="sort-order"
                     value={sort}
-                    onChange={(event) =>
+                    onChange={(event) => {
+                      setSortedTerm(term)
                       setSort(event.target.value as SortOrder)
-                    }
+                    }}
                   >
                     {sortOrders.map((order) => (
                       <option key={order} value={order}>
@@ -134,14 +146,19 @@ export default function App() {
                 </div>
               </div>
             </div>
-            {results.data?.articles.map((article, index) => (
-              <ArticleResult
-                key={`${article.url}-${index}`}
-                article={article}
-              />
-            ))}
-          </section>
-        )}
+          )}
+          <SearchFeedback
+            term={term}
+            results={results}
+            onEdit={() => {
+              inputRef.current?.focus()
+              inputRef.current?.select()
+            }}
+          />
+          {results.data?.articles.map((article, index) => (
+            <ArticleResult key={`${article.url}-${index}`} article={article} />
+          ))}
+        </section>
       </main>
     </div>
   )

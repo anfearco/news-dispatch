@@ -50,9 +50,12 @@ export async function searchNews(
     response = await fetch('/api/news?' + params, { signal })
   } catch (error) {
     if (signal.aborted) throw error
-    throw new Error('Unable to connect. Check your connection and try again.', {
-      cause: error,
-    })
+    throw new Error(
+      'Check your internet connection and try your search again.',
+      {
+        cause: error,
+      },
+    )
   }
   if (!response.ok)
     throw new Error(errors[response.status] ?? 'News search failed. Try again.')
