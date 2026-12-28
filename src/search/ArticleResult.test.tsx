@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { ArticleResult } from './ArticleResult'
 
 const article = {
@@ -12,29 +12,23 @@ const article = {
   publishedAt: null,
 }
 
-function mountArticle() {
+function mountArticle(onVisit = vi.fn()) {
   render(
     <ArticleResult
       article={article}
       favorite={false}
+      visitLabel={null}
+      onVisit={onVisit}
       onToggleFavorite={() => {}}
     />,
   )
-  const headline = screen.getByRole('link', { name: article.title })
-  // jsdom does not implement the native dialog methods.
-  const dialog = screen.getByRole<HTMLDialogElement>('dialog', { hidden: true })
-  dialog.showModal = () => {
-    dialog.open = true
-  }
-  dialog.close = () => {
-    dialog.open = false
-    fireEvent(dialog, new Event('close'))
-  }
-  return headline
+  return screen.getByRole('link', { name: article.title })
 }
 
 it('confirms the destination, cycles focus and returns to the headline', () => {
-  const headline = mountArticle()
+  const visit = vi.fn()
+  const headline = mountArticle(visit)
+  fireEvent.mouseOver(headline)
   expect(headline).toHaveAttribute('href', article.url)
   expect(fireEvent.click(headline)).toBe(false)
   const dialog = screen.getByRole('dialog', { name: 'Open article?' })
@@ -53,10 +47,12 @@ it('confirms the destination, cycles focus and returns to the headline', () => {
   expect(headline).toHaveFocus()
 
   fireEvent.click(headline)
+  expect(visit).not.toHaveBeenCalled()
   expect(open).toHaveAttribute('href', article.url)
   expect(open).toHaveAttribute('target', '_blank')
   expect(open).toHaveAttribute('rel', 'noopener noreferrer')
   expect(fireEvent.click(open)).toBe(true)
+  expect(visit).toHaveBeenCalledTimes(1)
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(headline).toHaveFocus()
 })
@@ -70,7 +66,10 @@ it('opens the same confirmation when clicking the arrow inside the headline link
 })
 
 it('lets the browser handle alternate link gestures', () => {
-  const headline = mountArticle()
+  const visit = vi.fn()
+  const headline = mountArticle(visit)
+  const arrow = headline.querySelector('svg')
+  if (!arrow) throw new Error('Missing article arrow')
   const events: MouseEvent[] = [
     ...['ctrlKey', 'metaKey', 'shiftKey', 'altKey'].map(
       (modifier) =>
@@ -88,6 +87,7 @@ it('lets the browser handle alternate link gestures', () => {
     }),
   ]
   for (const event of events) {
+    visit.mockClear()
     let handled = true
     // Observe the browser default at the document boundary, then suppress jsdom navigation.
     document.addEventListener(
@@ -98,7 +98,10 @@ it('lets the browser handle alternate link gestures', () => {
       },
       { once: true },
     )
-    fireEvent(headline, event)
+    fireEvent(event.ctrlKey || event.button === 1 ? arrow : headline, event)
+    expect(visit).toHaveBeenCalledTimes(
+      event.ctrlKey || event.metaKey || event.button === 1 ? 1 : 0,
+    )
     expect(handled).toBe(false)
     expect(screen.queryByRole('dialog')).toBeNull()
   }

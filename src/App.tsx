@@ -11,6 +11,7 @@ import newsGlobe from './assets/news-globe.svg'
 import { ArticleResult } from './search/ArticleResult'
 import { ArticleTabs, type ArticleView } from './search/ArticleTabs'
 import { articleKey, type Article } from './search/news'
+import { HistoryPanel } from './search/HistoryPanel'
 import { Pagination } from './search/Pagination'
 import { SearchFeedback } from './search/SearchFeedback'
 import {
@@ -23,6 +24,7 @@ import {
 } from './search/parameters'
 import { useNewsSearch } from './search/useNewsSearch'
 import { useFavoriteArticles } from './search/useFavoriteArticles'
+import { useVisitHistory } from './search/useVisitHistory'
 
 const topics = ['Space exploration', 'Formula 1', 'AI']
 const sortLabels: Record<SortOrder, string> = {
@@ -68,6 +70,7 @@ export default function App() {
     results,
   } = useNewsSearch()
   const { favorites, toggleFavorite, storageError } = useFavoriteArticles()
+  const history = useVisitHistory()
   const [view, setView] = useState<ArticleView>('results')
   const favoritesPanel = useRef<HTMLElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -89,11 +92,14 @@ export default function App() {
   }
 
   function renderArticle(article: Article, index: number) {
+    const key = articleKey(article.url)
     return (
       <ArticleResult
         key={article.url}
         article={article}
-        favorite={favorites.has(articleKey(article.url))}
+        favorite={favorites.has(key)}
+        visitLabel={history.visitLabel(key, article.sourceKey)}
+        onVisit={() => history.recordVisit(article)}
         onToggleFavorite={() => handleFavorite(article, index)}
       />
     )
@@ -159,7 +165,15 @@ export default function App() {
           active={view}
           onChange={setView}
           favoriteCount={favorites.size}
+          hasHistory={history.hasHistory}
         />
+        {history.storageError && (
+          <p className="storage-warning" role="alert">
+            {history.hasHistory
+              ? 'Your browser couldn’t save your visit history. Changes will only last until you reload.'
+              : 'Your browser couldn’t clear the saved history. Previous visits may return when you reload.'}
+          </p>
+        )}
         {storageError && (
           <p className="storage-warning" role="alert">
             Your browser couldn’t store this change. It will only apply in this
@@ -291,6 +305,22 @@ export default function App() {
               </div>
             ))}
         </section>
+        {history.hasHistory && (
+          <section
+            id="history-panel"
+            role="tabpanel"
+            aria-labelledby="history-tab"
+            hidden={view !== 'history'}
+          >
+            {view === 'history' && (
+              <HistoryPanel
+                visits={history.visits}
+                onVisit={history.recordVisit}
+                onClear={history.clearHistory}
+              />
+            )}
+          </section>
+        )}
       </main>
     </div>
   )

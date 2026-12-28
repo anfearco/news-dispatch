@@ -24,7 +24,7 @@ function mountApp() {
   return client
 }
 
-function articleTab(name: 'Search results' | 'Favorite articles') {
+function articleTab(name: 'Search results' | 'Favorite articles' | 'History') {
   return screen.getByRole('tab', { name })
 }
 
@@ -618,4 +618,268 @@ it('shows previously bookmarked articles as favorites without a search', () => {
     screen.getByRole('heading', { name: 'No favorite articles yet' }),
   ).toBeVisible()
   expect(fetch).not.toHaveBeenCalled()
+})
+
+it('marks opened stories and their publishers across pages, sorting and searches', async () => {
+  const variant = 'https://example.org/1?utm_source=wire#page'
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(newsPage(1, 20, 22))
+    .mockResolvedValueOnce(
+      Response.json({
+        status: 'ok',
+        totalResults: 22,
+        articles: [
+          { title: 'Sibling', url: 'https://www.EXAMPLE.org/21' },
+          { title: 'Another publisher', url: 'https://daily.example.org/22' },
+        ],
+      }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({
+        status: 'ok',
+        totalResults: 2,
+        articles: [
+          { title: 'Same story', url: variant },
+          {
+            title: 'Different edition',
+            url: 'https://example.org/1?edition=2',
+          },
+        ],
+      }),
+    )
+    .mockResolvedValueOnce(newsPage(1, 1, 1))
+  const more = await startPagination(fetch)
+  fireEvent.click(favoriteButton('Story 1'))
+  fireEvent.click(screen.getByRole('link', { name: 'Story 1' }))
+  fireEvent.click(screen.getByRole('link', { name: 'Open article' }))
+  fireEvent.click(favoriteButton('Story 1'))
+  const row = (name: string) => within(screen.getByRole('article', { name }))
+  expect(row('Story 1').getByText('Opened')).toBeVisible()
+  expect(row('Story 1').queryByText('Source visited')).toBeNull()
+  expect(row('Story 2').getByText('Source visited')).toBeVisible()
+  expect(fetch).toHaveBeenCalledTimes(1)
+  fireEvent.click(more)
+  await screen.findByRole('article', { name: 'Sibling' })
+  expect(row('Sibling').getByText('Source visited')).toBeVisible()
+  expect(
+    row('Another publisher').queryByText(/Opened|Source visited/),
+  ).toBeNull()
+  fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), {
+    target: { value: 'popularity' },
+  })
+  expect(
+    await screen.findByRole('link', { name: 'Same story' }),
+  ).toHaveAttribute('href', variant)
+  expect(row('Same story').getByText('Opened')).toBeVisible()
+  expect(row('Different edition').getByText('Source visited')).toBeVisible()
+  fireEvent.change(screen.getByRole('searchbox'), {
+    target: { value: 'travel' },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+  await screen.findByRole('article', { name: 'Story 1' })
+  expect(row('Story 1').getByText('Opened')).toBeVisible()
+  expect(fetch).toHaveBeenCalledTimes(4)
+})
+
+it('shares visits between tabs and clears only history after confirmation, even on reload', async () => {
+  const fetch = vi.fn().mockResolvedValueOnce(newsPage(1, 2, 2))
+  vi.stubGlobal('fetch', fetch)
+  mountApp()
+  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  await screen.findByRole('article', { name: 'Story 1' })
+  fireEvent.click(favoriteButton('Story 1'))
+  fireEvent.click(favoriteButton('Story 2'))
+  fireEvent.click(articleTab('Favorite articles'))
+  const clear = () => screen.getByRole('button', { name: 'Clear history' })
+  fireEvent.click(screen.getByRole('link', { name: 'Story 1' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  expect(screen.queryByRole('tab', { name: 'History' })).toBeNull()
+  expect(screen.queryByText('Clear history')).toBeNull()
+  fireEvent.click(screen.getByRole('link', { name: 'Story 1' }))
+  fireEvent.click(screen.getByRole('link', { name: 'Open article' }))
+  expect(articleTab('History')).toHaveAttribute('aria-selected', 'false')
+  expect(screen.queryByText('Clear history')).toBeNull()
+  fireEvent.click(articleTab('Search results'))
+  expect(screen.queryByText('Clear history')).toBeNull()
+  expect(screen.getByText('Opened')).toBeVisible()
+  expect(screen.getByText('Source visited')).toBeVisible()
+  cleanup()
+  mountApp()
+  expect(screen.queryByText('Clear history')).toBeNull()
+  fireEvent.click(articleTab('History'))
+  expect(screen.getByRole('tabpanel')).toHaveAccessibleName('History')
+  expect(screen.getByRole('article')).toHaveAccessibleName('Story 1')
+  fireEvent.click(clear())
+  const cancel = screen.getByRole('button', { name: 'Cancel' })
+  expect(cancel).toHaveFocus()
+  fireEvent.click(cancel)
+  expect(clear()).toHaveFocus()
+  fireEvent.click(articleTab('Favorite articles'))
+  expect(screen.getByText('Opened')).toBeVisible()
+  expect(screen.getByText('Source visited')).toBeVisible()
+  fireEvent.click(articleTab('History'))
+  fireEvent.click(clear())
+  const prompt = screen.getByRole('dialog', { name: 'Clear visit history?' })
+  expect(prompt).toHaveAccessibleDescription(/favorite articles will be kept/)
+  fireEvent.click(within(prompt).getByRole('button', { name: 'Clear history' }))
+  expect(articleTab('Search results')).toHaveFocus()
+  expect(articleTab('Search results')).toHaveAttribute('aria-selected', 'true')
+  expect(screen.queryByRole('tab', { name: 'History' })).toBeNull()
+  fireEvent.click(articleTab('Favorite articles'))
+  expect(screen.queryByText(/Opened|Source visited|Clear history/)).toBeNull()
+  expect(screen.getAllByRole('article')).toHaveLength(2)
+  cleanup()
+  mountApp()
+  expect(screen.queryByRole('tab', { name: 'History' })).toBeNull()
+  fireEvent.click(articleTab('Favorite articles'))
+  expect(screen.queryByText(/Opened|Source visited|Clear history/)).toBeNull()
+  expect(favoriteButton('Story 1')).toHaveAttribute('aria-pressed', 'true')
+  expect(favoriteButton('Story 2')).toHaveAttribute('aria-pressed', 'true')
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+it('keeps visit labels usable in memory when storage is blocked', async () => {
+  const denied = () => {
+    throw new Error('Storage denied')
+  }
+  vi.stubGlobal('localStorage', {
+    getItem: denied,
+    setItem: denied,
+    removeItem: denied,
+  })
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(newsPage(1, 2, 2)))
+  mountApp()
+  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  fireEvent.click(await screen.findByRole('link', { name: 'Story 1' }))
+  fireEvent.click(screen.getByRole('link', { name: 'Open article' }))
+  expect(screen.getByText('Opened')).toBeVisible()
+  expect(screen.getByText('Source visited')).toBeVisible()
+  expect(screen.getByRole('alert')).toHaveTextContent('until you reload')
+  fireEvent.click(articleTab('History'))
+  expect(screen.getByRole('link', { name: 'Story 1' })).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Clear history' }))
+  fireEvent.click(
+    within(screen.getByRole('dialog')).getByRole('button', {
+      name: 'Clear history',
+    }),
+  )
+  expect(screen.queryByText(/Opened|Source visited/)).toBeNull()
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'may return when you reload',
+  )
+})
+
+it('shows only opened stories, restores the original links and moves repeat visits to the top', async () => {
+  const destination =
+    'https://journal.example/story?edition=1&utm_source=mail#photos'
+  const fetch = vi.fn().mockResolvedValueOnce(
+    Response.json({
+      status: 'ok',
+      totalResults: 3,
+      articles: [
+        {
+          title: 'Lunar survey',
+          source: { name: 'The Journal' },
+          url: destination,
+          description: 'This summary stays out of history.',
+          urlToImage: 'https://journal.example/image.jpg',
+        },
+        { title: 'Another mission', url: 'https://journal.example/another' },
+        { title: 'Never opened', url: 'https://journal.example/unseen' },
+      ],
+    }),
+  )
+  vi.stubGlobal('fetch', fetch)
+  mountApp()
+  const open = (name: string) => {
+    fireEvent.click(screen.getByRole('link', { name }))
+    fireEvent.click(screen.getByRole('link', { name: 'Open article' }))
+  }
+  const titles = () =>
+    screen
+      .getAllByRole('article')
+      .map((article) => article.getAttribute('aria-label'))
+  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  await screen.findByRole('link', { name: 'Lunar survey' })
+  expect(screen.queryByRole('tab', { name: 'History' })).toBeNull()
+  open('Lunar survey')
+  open('Another mission')
+  fireEvent.click(articleTab('History'))
+  expect(titles()).toEqual(['Another mission', 'Lunar survey'])
+  expect(screen.getByRole('heading', { name: 'Recently opened' })).toBeVisible()
+  expect(
+    within(screen.getByRole('tabpanel')).getAllByRole('time'),
+  ).toHaveLength(2)
+  expect(screen.getByText('The Journal')).toBeVisible()
+  expect(localStorage.getItem('dispatch.visitHistory.v1')).not.toMatch(
+    /Space exploration|summary|image.jpg/,
+  )
+  open('Lunar survey')
+  expect(titles()).toEqual(['Lunar survey', 'Another mission'])
+  cleanup()
+  mountApp()
+  fireEvent.click(articleTab('History'))
+  expect(titles()).toEqual(['Lunar survey', 'Another mission'])
+  expect(screen.getByRole('link', { name: 'Lunar survey' })).toHaveAttribute(
+    'href',
+    destination,
+  )
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+it('uses only available tabs for keyboard navigation and returns to results on a remote clear', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(newsPage(1, 1, 1)))
+  mountApp()
+  const results = articleTab('Search results')
+  const favorites = articleTab('Favorite articles')
+  fireEvent.keyDown(results, { key: 'ArrowLeft' })
+  expect(favorites).toHaveFocus()
+  fireEvent.keyDown(favorites, { key: 'Home' })
+  fireEvent.click(screen.getByRole('button', { name: 'Space exploration' }))
+  fireEvent.click(await screen.findByRole('link', { name: 'Story 1' }))
+  fireEvent.click(screen.getByRole('link', { name: 'Open article' }))
+  const history = articleTab('History')
+  fireEvent.keyDown(results, { key: 'End' })
+  expect(history).toHaveFocus()
+  fireEvent.keyDown(history, { key: 'ArrowRight' })
+  expect(results).toHaveFocus()
+  fireEvent.keyDown(results, { key: 'ArrowLeft' })
+  expect(history).toHaveFocus()
+  fireEvent.keyDown(history, { key: 'ArrowLeft' })
+  expect(favorites).toHaveFocus()
+  fireEvent.keyDown(favorites, { key: 'ArrowRight' })
+  expect(history).toHaveFocus()
+  act(() => {
+    localStorage.removeItem('dispatch.visitHistory.v1')
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: 'dispatch.visitHistory.v1' }),
+    )
+  })
+  expect(screen.queryByRole('tab', { name: 'History' })).toBeNull()
+  expect(results).toHaveFocus()
+  expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Search results')
+  expect(screen.getByRole('article', { name: 'Story 1' })).toBeVisible()
+})
+
+it('keeps earlier visits usable and ignores a mismatched stored destination', () => {
+  const urls = ['https://wire.example/earlier', 'https://wire.example/safe']
+  localStorage.setItem(
+    'dispatch.visitHistory.v1',
+    JSON.stringify([
+      { articleKey: urls[0], sourceKey: 'wire.example', lastOpenedAt: 2000 },
+      {
+        articleKey: urls[1],
+        sourceKey: 'wire.example',
+        lastOpenedAt: 1000,
+        url: 'https://unrelated.example/',
+        title: 'Untrusted',
+      },
+    ]),
+  )
+  mountApp()
+  fireEvent.click(articleTab('History'))
+  for (const url of urls)
+    expect(screen.getByRole('link', { name: url })).toHaveAttribute('href', url)
+  expect(screen.queryByText('Untrusted')).toBeNull()
 })

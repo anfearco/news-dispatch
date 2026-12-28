@@ -18,7 +18,7 @@
 | Submit searches explicitly and request sorting from NewsAPI.                 | Submission limits calls while typing. Map relevance to `relevancy`, date to `publishedAt` and popularity to `popularity` so sorting covers the upstream result set.                                                                                                 |
 | Use Fetch for transport and TanStack Query for server state.                 | A single QueryClient owns the in-memory cache. Include the trimmed term and sort in the key and pass the query signal to Fetch. Results stay fresh for five minutes. Retries are explicit and window focus does not trigger a fetch, keeping quota use predictable. |
 | Keep each article destination in an anchor.                                  | Intercept an ordinary unmodified activation for confirmation, including Enter. Preserve the browser's handling of modified clicks, middle-click and the context menu. Those native paths can open a destination directly.                                           |
-| Keep article favorites local.                                                | Device-local favorites persist across reloads without an account or a NewsAPI call. Visit history is the next milestone.                                                                                                                                            |
+| Keep favorites and visits local.                                             | Separate browser storage entries let a reader clear visits while keeping favorites. Neither action makes a NewsAPI call.                                                                                                                                            |
 
 ## Search and article interactions
 
@@ -43,8 +43,18 @@ The native date and sort selects stay mounted after submission. Clearing an empt
 
 One star beside each article’s open link adds or removes that story from **Favorite articles**. The star has a stable accessible name and exposes its state through `aria-pressed`. The identity key drops the URL fragment and known tracking parameters. Other parameters stay in the key so separate editions can be starred independently. The original link still opens through the confirmation dialog.
 
-The search form stays above both tabs. Switching tabs preserves the draft, submitted query, date window, sort and pages in `useNewsSearch`. Submitting a search returns to Search results. Arrow keys, Home and End activate tabs. The favorites tab shows the most recently starred story first. Removing a row moves focus to a neighboring star or the empty panel.
+The search form stays above the tabs. Switching tabs preserves the draft, submitted query, date window, sort and pages in `useNewsSearch`. Submitting a search returns to Search results. Arrow keys, Home and End activate tabs. The favorites tab shows the most recently starred story first. Removing a row moves focus to a neighboring star or the empty panel.
 
 Reuse `dispatch.savedArticles.v1` so previous bookmarks appear as favorites in the same browser without another NewsAPI request. Validate previews on read. Previews can become outdated and still depend on the publisher for thumbnails and full stories. If a write fails, keep the change in memory and warn the reader.
 
-Publisher preferences in `dispatch.favouriteSources.v1` contain only hostnames. Leave that entry untouched because it cannot identify individual stories. Retain the normalized publisher hostname for the planned visit history.
+Publisher preferences in `dispatch.favouriteSources.v1` contain only hostnames. Leave that entry untouched because it cannot identify individual stories.
+
+## Visit history
+
+Both Search results and Favorite articles use the same visit history in App. “Opened” means the reader activated the confirmation link or opened the original link with Ctrl/Cmd-click or middle-click. Dispatch cannot verify whether the publisher loaded the page or the reader read it. Hovering, dismissing a dialog and opening a context menu record nothing. The browser does not expose which context-menu command the reader chose.
+
+Keep the 500 most recently opened distinct stories in `dispatch.visitHistory.v1`. Match visits with the same normalized URL key as favorites. Derive “Source visited” from retained stories, so the label disappears when the last visit to that publisher expires. Ignore a leading `www.` and keep other subdomains distinct. An opened story shows only “Opened”.
+
+Show **History** once there is at least one visit. Each row shows the publisher, local opening time and headline. Reopening a story moves it to the top. Store the headline, publisher and original URL alongside the identity keys and timestamp so the list works after a reload without another NewsAPI request. Exclude search terms, summaries, images and article bodies. For older visits without headlines, display the stored URL. Only restore an original destination if it matches the normalized article key.
+
+Keep **Clear history** inside the History panel. The confirmation focuses Cancel first. Clearing removes only the visit entry. When the tab disappears, select Search results and restore keyboard focus there. Other open Dispatch windows refresh their history on browser storage changes. If saving or removing history fails, keep the change in memory and warn the reader that reloading may discard it.

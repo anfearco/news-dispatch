@@ -1,8 +1,8 @@
-import { useId, useRef, useState } from 'react'
-import { ArrowUpRight, Star } from 'lucide-react'
+import { useState } from 'react'
+import { Star } from 'lucide-react'
 import newsGlobe from '../assets/news-globe.svg'
 import type { Article } from './news'
-import './article-dialog.css'
+import { ArticleHeadline } from './ArticleHeadline'
 
 function publishedDate(timestamp: string | null) {
   if (!timestamp) return null
@@ -19,94 +19,18 @@ function publishedDate(timestamp: string | null) {
   return date.toLocaleDateString('en-US', { dateStyle: 'medium' })
 }
 
-function ArticleHeadline({ title, url }: Pick<Article, 'title' | 'url'>) {
-  const id = useId()
-  const headline = useRef<HTMLAnchorElement>(null)
-  const dialog = useRef<HTMLDialogElement>(null)
-  const cancel = useRef<HTMLButtonElement>(null)
-  const openArticle = useRef<HTMLAnchorElement>(null)
-
-  return (
-    <>
-      <h3>
-        <a
-          ref={headline}
-          href={url}
-          aria-haspopup="dialog"
-          onClick={(event) => {
-            if (
-              event.defaultPrevented ||
-              event.button !== 0 ||
-              event.metaKey ||
-              event.ctrlKey ||
-              event.altKey ||
-              event.shiftKey
-            )
-              return
-            event.preventDefault()
-            dialog.current?.showModal()
-            cancel.current?.focus()
-          }}
-        >
-          {title}
-          <span className="article-arrow" aria-hidden="true">
-            <ArrowUpRight size={21} />
-          </span>
-        </a>
-      </h3>
-      <dialog
-        ref={dialog}
-        className="article-dialog"
-        aria-labelledby={id + '-title'}
-        aria-describedby={id + '-description'}
-        onClose={() => headline.current?.focus({ preventScroll: true })}
-        onKeyDown={(event) => {
-          if (event.key !== 'Tab') return
-          if (event.shiftKey && event.target === cancel.current) {
-            event.preventDefault()
-            openArticle.current?.focus()
-          } else if (!event.shiftKey && event.target === openArticle.current) {
-            event.preventDefault()
-            cancel.current?.focus()
-          }
-        }}
-      >
-        <h2 id={id + '-title'}>Open article?</h2>
-        <p id={id + '-description'}>
-          This article will open on <strong>{new URL(url).hostname}</strong> in
-          a new tab. Your results will stay here.
-        </p>
-        <div className="article-dialog-actions">
-          <button
-            ref={cancel}
-            type="button"
-            onClick={() => dialog.current?.close()}
-          >
-            Cancel
-          </button>
-          <a
-            ref={openArticle}
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => dialog.current?.close()}
-          >
-            Open article <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
-        </div>
-      </dialog>
-    </>
-  )
-}
-
 type ArticleResultProps = {
   article: Article
+  visitLabel: 'Opened' | 'Source visited' | null
+  onVisit: () => void
   favorite: boolean
   onToggleFavorite: () => void
 }
 
 export function ArticleResult({
   article,
+  visitLabel,
+  onVisit,
   favorite,
   onToggleFavorite,
 }: ArticleResultProps) {
@@ -138,6 +62,11 @@ export function ArticleResult({
             <span aria-hidden="true">·</span> {dateLabel}
           </time>
         )}
+        {visitLabel && (
+          <span className="article-visit">
+            <span aria-hidden="true">·</span> {visitLabel}
+          </span>
+        )}
         <button
           className="article-favorite"
           type="button"
@@ -153,7 +82,7 @@ export function ArticleResult({
           />
         </button>
       </div>
-      <ArticleHeadline title={title} url={url} />
+      <ArticleHeadline title={title} url={url} onVisit={onVisit} />
       {description && <p className="article-description">{description}</p>}
     </article>
   )

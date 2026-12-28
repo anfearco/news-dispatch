@@ -10,10 +10,14 @@ function text(value: unknown) {
   return typeof value === 'string' ? value.trim() || null : null
 }
 
-function webUrl(value: unknown) {
+export function webUrl(value: unknown) {
   const url = text(value)
   if (!url || !URL.canParse(url)) return null
   return ['https:', 'http:'].includes(new URL(url).protocol) ? url : null
+}
+
+export function sourceKey(url: string) {
+  return new URL(url).hostname.toLowerCase().replace(/^www\./, '')
 }
 
 export function articleKey(url: string) {
@@ -30,16 +34,14 @@ export function normalizeArticle(value: unknown) {
   const title = text(value.title)
   const url = webUrl(value.url)
   if (!title || title === '[Removed]' || !url) return []
-  const hostname = new URL(url).hostname
-  const sourceKey = hostname.toLowerCase().replace(/^www\./, '')
   return [
     {
       title,
       url,
       description: text(value.description),
       imageUrl: webUrl(value.imageUrl),
-      source: text(value.source) ?? hostname,
-      sourceKey,
+      source: text(value.source) ?? new URL(url).hostname,
+      sourceKey: sourceKey(url),
       publishedAt: text(value.publishedAt),
     },
   ]

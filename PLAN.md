@@ -6,11 +6,11 @@ The 240-minute budget includes setup and design. The time ranges are elapsed min
 
 Read `AGENTS.md` and `DECISIONS.md`, then inspect `git status --short` and the current diff. Preserve existing work, including untracked files. The numbered follow-up checklists below track progress. For a single implementation session, take the first unfinished milestone unless the prompt specifies another.
 
-| Milestone         | Scope                             | Done when                                                                                 |
-| ----------------- | --------------------------------- | ----------------------------------------------------------------------------------------- |
-| Publication date  | Follow-up 2                       | A reader can filter, load more, retry and clear a date range without losing their draft.  |
-| Favorite articles | Follow-ups 3–7                    | One star per story adds or removes it from Favorite articles. The list survives a reload. |
-| Visit history     | Remaining tasks in follow-ups 4–6 | Opening a story updates article and source labels. Clearing history preserves favorites.  |
+| Milestone         | Scope             | Done when                                                                                                   |
+| ----------------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| Publication date  | Follow-up 2       | A reader can filter, load more, retry and clear a date range without losing their draft.                    |
+| Favorite articles | Follow-ups 3–7    | One star per story adds or removes it from Favorite articles. The list survives a reload.                   |
+| Visit history     | Follow-ups 4–6, 8 | History appears after the first open. Readers can revisit stories and clear visits while keeping favorites. |
 
 Start each UI change in the linked Dispatch Paper file. Use the existing Geist headings, Karma summaries and Dispatch blue. Keep the text-only masthead, blue arrow hover and focus states, confirmation dialog, globe fallback, English-only results and 20-article pages intact.
 
@@ -106,22 +106,22 @@ Favorites and visits stay in this browser without additional NewsAPI calls. A fa
 - [x] In `src/search/news.ts`, derive a source key from the article hostname, lowercased and stripped of a leading `www.`. Use the publisher name for display and fall back to the hostname. This groups articles consistently when NewsAPI omits source metadata. Other subdomains and separate domains remain distinct.
 - [x] Derive an article key from the parsed URL without the fragment or known tracking parameters (`utm_*`, `gclid`, `fbclid`). Preserve other query parameters and leave the original link destination untouched.
 - [x] Share favorites across results through a single hook in App. Validate the versioned browser-storage entry and keep toggles usable in memory when storage fails. Keep article previews in the existing saved-article storage entry so previous bookmarks carry over.
-- [ ] Store visits in a separate versioned entry. Keep the 500 most recently opened distinct articles with their source keys and last-opened times. Derive visited sources from retained visits. Reopening an article updates its timestamp. Keep search terms and article content out of storage.
+- [x] Store visits in a separate versioned entry. Keep the 500 most recently opened distinct articles with their source keys and last-opened times. Derive visited sources from retained visits. Reopening an article updates its timestamp. Keep search terms, summaries, images and article bodies out of visit storage.
 
 ### 5. Implement favorites and visit tracking
 
 - [x] In `ArticleResult`, use a native toggle button with a stable accessible name such as “Favorite article” followed by the headline and `aria-pressed`. Toggling it updates the selected article and the count immediately without opening a dialog, changing sort order or refetching.
-- [ ] In `ArticleHeadline`, record a visit when the user activates “Open article” in the dialog. Opening the dialog, cancelling, pressing Escape and hovering must leave history unchanged.
-- [ ] Also record direct Ctrl/Cmd-click and middle-click opens on the headline or arrow while preserving native navigation. Leave context-menu actions untracked because Dispatch cannot observe the chosen command. Keep the existing keyboard focus restoration.
-- [ ] Clear only Dispatch visit records when the user confirms “Clear history”. Remove both visit labels immediately and keep favorites intact.
+- [x] In `ArticleHeadline`, record a visit when the user activates “Open article” in the dialog. Opening the dialog, cancelling, pressing Escape and hovering must leave history unchanged.
+- [x] Also record direct Ctrl/Cmd-click and middle-click opens on the headline or arrow while preserving native navigation. Leave context-menu actions untracked because Dispatch cannot observe the chosen command. Keep the existing keyboard focus restoration.
+- [x] Clear only Dispatch visit records when the user confirms “Clear history”. Remove both visit labels immediately and keep favorites intact.
 
 ### 6. Verify before handoff
 
 - [x] Verify that a star affects only that article, even for stories from the same publisher. Check that adding and removing favorites preserves loaded pages and makes no search request.
 - [x] Verify favorite persistence across searches, sorting and reloads, and fallback with invalid or unavailable storage. Exercise keyboard and pointer toggles at 320, 390 and 1440 pixels with a long publisher name, missing dates and the globe thumbnail.
-- [ ] Verify that newly loaded articles reflect earlier visits. Opening one story marks it “Opened” and its sibling “Source visited”. A third story from another publisher stays unchanged. Removing the star preserves both visit states.
-- [ ] Test article URL variants, repeat visits, eviction, failed storage and visit persistence across searches, sorting and reloads. Verify that clearing history persists after reload and keeps favorites.
-- [ ] Check visit tracking in the browser, including the arrow, modified clicks, cancellation and narrow layouts. Run lint, formatting checks, tests and a production build. Record the implemented trade-offs in `DECISIONS.md`.
+- [x] Verify that newly loaded articles reflect earlier visits. Opening one story marks it “Opened” and its sibling “Source visited”. A third story from another publisher stays unchanged. Removing the star preserves both visit states.
+- [x] Test article URL variants, repeat visits, eviction, failed storage and visit persistence across searches, sorting and reloads. Verify that clearing history persists after reload and keeps favorites.
+- [x] Check visit tracking in the browser, including the arrow, modified clicks, cancellation and narrow layouts. Run lint, formatting checks, tests and a production build. Record the implemented trade-offs in `DECISIONS.md`.
 
 ### 7. Search results and favorite articles
 
@@ -130,4 +130,11 @@ Favorites and visits stay in this browser without additional NewsAPI calls. A fa
 - [x] Star individual stories. Restore the list in the same browser, most recently starred first, without another NewsAPI request. Validate stored data and handle unavailable storage.
 - [x] Verify keyboard navigation, removal focus, the article confirmation dialog and narrow layouts. Cover persistence, distinct URL parameters and tracking variants in tests.
 
-The next milestone is **visit history**. Reuse `articleKey` for visits and keep favorite articles when clearing history.
+### 8. History tab
+
+- [x] Design [History on desktop and mobile in Paper](https://app.paper.design/file/01MAX3T7P8HZ8MRH74MW8MEVX2/Pa1/a1AO). Show the tab only when there is at least one opened article. Keep the active tab when the first visit is recorded.
+- [x] List distinct articles by most recent opening, with headline, publisher and local opening time. Reuse the article confirmation and original link. Reopening moves a story to the top. Show the stored URL for older entries that lack a headline.
+- [x] Put “Clear history” only in History. On confirmation remove the tab and return to Search results. Keep favorites and the current search intact.
+- [x] Verify the conditional tab, keyboard navigation, narrow layouts, reopening, reloads, existing records, unavailable storage and clearing from another window.
+
+All planned implementation milestones are complete. Verified visit tracking with local sample stories at 320, 390 and 1440 pixels. The browser checks covered keyboard confirmation, the arrow, Command-click, middle-click, cancellation, reloads and clearing history with favorites. Automated tests also cover Ctrl-click, pagination, URL variants, storage failures and eviction.
