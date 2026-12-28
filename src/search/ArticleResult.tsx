@@ -50,6 +50,9 @@ function ArticleHeadline({ title, url }: Pick<Article, 'title' | 'url'>) {
           }}
         >
           {title}
+          <span className="article-arrow" aria-hidden="true">
+            <ArrowUpRight size={21} />
+          </span>
         </a>
       </h3>
       <dialog
@@ -122,7 +125,6 @@ export function ArticleResult({ article }: { article: Article }) {
         {dateLabel && publishedAt && (
           <time dateTime={publishedAt}>{dateLabel}</time>
         )}
-        <ArrowUpRight size={21} aria-hidden="true" />
       </div>
       <ArticleHeadline title={title} url={url} />
       {description && <p className="article-description">{description}</p>}

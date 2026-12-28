@@ -54,6 +54,14 @@ it('confirms the destination, cycles focus and returns to the headline', () => {
   expect(headline).toHaveFocus()
 })
 
+it('opens the same confirmation when clicking the arrow inside the headline link', () => {
+  const headline = mountArticle()
+  const arrow = headline.querySelector('svg')
+  if (!arrow) throw new Error('Missing article arrow')
+  expect(fireEvent.click(arrow)).toBe(false)
+  expect(screen.getByRole('dialog', { name: 'Open article?' })).toBeVisible()
+})
+
 it('lets the browser handle alternate link gestures', () => {
   const headline = mountArticle()
   const events: MouseEvent[] = [

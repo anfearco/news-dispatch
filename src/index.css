@@ -263,6 +263,7 @@
 }
 
 .article {
+  position: relative;
   display: grid;
   grid-template-areas: 'meta' 'title' 'summary';
   grid-template-columns: minmax(0, 1fr);
@@ -288,13 +289,23 @@
 .article-meta {
   grid-area: meta;
   align-self: end;
+  min-height: 21px;
+  padding-right: 40px;
   gap: 10px;
   color: var(--muted-ink);
   font-size: 14px;
 }
-.article-meta svg {
-  margin-left: auto;
-  flex-shrink: 0;
+.article-arrow {
+  position: absolute;
+  grid-area: meta;
+  right: -8px;
+  bottom: -8px;
+  padding: 8px;
+  color: var(--muted-ink);
+  transition: color 150ms ease;
+}
+.article h3 a:is(:hover, :focus-visible) .article-arrow {
+  color: var(--blue);
 }
 .source-name {
   color: var(--blue);
@@ -396,7 +407,7 @@
     grid-template-columns: minmax(0, 1fr) min(32%, 150px);
     grid-template-rows: auto;
   }
-  .article-meta svg {
+  .article-arrow svg {
     width: 17px;
   }
   .article h3 {
