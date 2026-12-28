@@ -1,10 +1,17 @@
-import { useRef, useState } from 'react'
-import { ChevronDown, ListFilter, Search, X } from 'lucide-react'
+import { useRef } from 'react'
+import { CalendarDays, ChevronDown, ListFilter, Search, X } from 'lucide-react'
 import newsGlobe from './assets/news-globe.svg'
 import { ArticleResult } from './search/ArticleResult'
 import { Pagination } from './search/Pagination'
 import { SearchFeedback } from './search/SearchFeedback'
-import { maxQueryLength, sortOrders, type SortOrder } from './search/parameters'
+import {
+  dateRangeLabels,
+  dateRanges,
+  maxQueryLength,
+  sortOrders,
+  type DateRange,
+  type SortOrder,
+} from './search/parameters'
 import { useNewsSearch } from './search/useNewsSearch'
 
 const topics = ['Space exploration', 'Formula 1', 'AI']
@@ -38,12 +45,21 @@ function Masthead() {
 }
 
 export default function App() {
-  const { draft, setDraft, term, submit, sort, setSort, results } =
-    useNewsSearch()
+  const {
+    draft,
+    setDraft,
+    term,
+    submit,
+    sort,
+    setSort,
+    range,
+    setRange,
+    queryKey,
+    results,
+  } = useNewsSearch()
   const inputRef = useRef<HTMLInputElement>(null)
-  const [sortedTerm, setSortedTerm] = useState('')
-  const hasArticles = Boolean(results.data?.articles.length)
-  const count = hasArticles ? results.data?.totalResults : undefined
+  const dateSelect = useRef<HTMLSelectElement>(null)
+  const count = results.data?.totalResults
 
   return (
     <div className="dispatch">
@@ -118,38 +134,68 @@ export default function App() {
           </div>
         )}
         <section aria-label={term ? 'Search results' : undefined}>
-          {term && (hasArticles || sortedTerm === term) && (
+          {term && (
             <div className="results-header">
               <h2>
                 {count === undefined
                   ? 'Search results'
                   : `${count.toLocaleString('en-US')} ${count === 1 ? 'article' : 'articles'}`}
               </h2>
-              <div className="sort-control">
-                <label htmlFor="sort-order">Sort by</label>
-                <div className="sort-field">
-                  <ListFilter aria-hidden="true" size={18} />
-                  <select
-                    id="sort-order"
-                    value={sort}
-                    onChange={(event) => {
-                      setSortedTerm(term)
-                      setSort(event.target.value as SortOrder)
-                    }}
+              <div className="result-controls">
+                <div className="sort-control">
+                  <label htmlFor="publication-date">Publication date</label>
+                  <div
+                    className="sort-field"
+                    data-active={range !== 'any' || undefined}
                   >
-                    {sortOrders.map((order) => (
-                      <option key={order} value={order}>
-                        {sortLabels[order]}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown aria-hidden="true" size={16} />
+                    <CalendarDays aria-hidden="true" size={18} />
+                    <select
+                      id="publication-date"
+                      ref={dateSelect}
+                      value={range}
+                      onChange={(event) =>
+                        setRange(event.target.value as DateRange)
+                      }
+                    >
+                      {dateRanges.map((value) => (
+                        <option key={value} value={value}>
+                          {dateRangeLabels[value]}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown aria-hidden="true" size={16} />
+                  </div>
+                </div>
+                <div className="sort-control">
+                  <label htmlFor="sort-order">Sort by</label>
+                  <div className="sort-field">
+                    <ListFilter aria-hidden="true" size={18} />
+                    <select
+                      id="sort-order"
+                      value={sort}
+                      onChange={(event) =>
+                        setSort(event.target.value as SortOrder)
+                      }
+                    >
+                      {sortOrders.map((order) => (
+                        <option key={order} value={order}>
+                          {sortLabels[order]}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown aria-hidden="true" size={16} />
+                  </div>
                 </div>
               </div>
             </div>
           )}
           <SearchFeedback
             term={term}
+            range={range}
+            onClearRange={() => {
+              setRange('any')
+              dateSelect.current?.focus()
+            }}
             results={results}
             onEdit={() => {
               inputRef.current?.focus()
@@ -159,7 +205,7 @@ export default function App() {
           {results.data?.articles.map((article) => (
             <ArticleResult key={article.url} article={article} />
           ))}
-          <Pagination key={JSON.stringify([term, sort])} results={results} />
+          <Pagination key={JSON.stringify(queryKey)} results={results} />
         </section>
       </main>
     </div>

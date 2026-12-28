@@ -1,14 +1,31 @@
 import { useState } from 'react'
 import {
+  hashKey,
   type InfiniteData,
   infiniteQueryOptions,
   useInfiniteQuery,
   useQueryClient,
 } from '@tanstack/react-query'
 import { searchNews } from './news'
-import { maxQueryLength, pageSize, type SortOrder } from './parameters'
+import {
+  type DateRange,
+  maxQueryLength,
+  pageSize,
+  type SortOrder,
+} from './parameters'
 
 type NewsPage = Awaited<ReturnType<typeof searchNews>>
+
+type Search = {
+  term: string
+  sort: SortOrder
+  range: DateRange
+  endTime?: string
+}
+
+function endTimeFor(range: DateRange) {
+  return range === 'any' ? undefined : new Date().toISOString()
+}
 
 function combinePages({ pages }: InfiniteData<NewsPage>) {
   const seen = new Set<string>()
@@ -31,14 +48,19 @@ function combinePages({ pages }: InfiniteData<NewsPage>) {
 
 export function useNewsSearch() {
   const [draft, setDraft] = useState('')
-  const [term, setTerm] = useState('')
-  const [sort, setSort] = useState<SortOrder>('relevancy')
+  const [search, setSearch] = useState<Search>({
+    term: '',
+    sort: 'relevancy',
+    range: 'any',
+  })
+  const { term, sort, range, endTime } = search
+  const queryKey = ['news', search] as const
   const client = useQueryClient()
   const options = infiniteQueryOptions({
-    queryKey: ['news', term, sort],
+    queryKey,
     initialPageParam: 1,
     queryFn: ({ signal, pageParam }) =>
-      searchNews(term, sort, pageParam, signal),
+      searchNews(term, sort, pageParam, signal, range, endTime),
     getNextPageParam: (last, _pages, page) =>
       last.rawCount === pageSize && page * pageSize < last.totalResults
         ? page + 1
@@ -52,13 +74,13 @@ export function useNewsSearch() {
 
   const results = useInfiniteQuery(options)
 
-  function startSearch(nextTerm: string, nextSort: SortOrder) {
-    if (nextTerm === term && nextSort === sort) {
+  function startSearch(next: Search) {
+    const key = ['news', next] as const
+    if (hashKey(key) === hashKey(queryKey)) {
       void client.prefetchInfiniteQuery({ ...options, pages: 1 })
       return
     }
     // Reuse a cached first page without replaying every previous Load more.
-    const key = ['news', nextTerm, nextSort]
     const cached = client.getQueryState<InfiniteData<NewsPage>>(key)
     if (cached?.data && cached.data.pages.length > 1) {
       client.setQueryData(
@@ -70,15 +92,14 @@ export function useNewsSearch() {
         { updatedAt: cached.dataUpdatedAt },
       )
     }
-    setTerm(nextTerm)
-    setSort(nextSort)
+    setSearch(next)
   }
 
   function submit(input = draft) {
     const trimmed = input.trim()
     if (!trimmed || trimmed.length > maxQueryLength) return
     setDraft(trimmed)
-    startSearch(trimmed, sort)
+    startSearch({ ...search, term: trimmed, endTime: endTimeFor(range) })
   }
 
   return {
@@ -87,7 +108,14 @@ export function useNewsSearch() {
     term,
     submit,
     sort,
-    setSort: (value: SortOrder) => startSearch(term, value),
+    setSort: (value: SortOrder) => startSearch({ ...search, sort: value }),
+    range,
+    endTime,
+    setRange: (value: DateRange) => {
+      if (value !== range)
+        startSearch({ ...search, range: value, endTime: endTimeFor(value) })
+    },
+    queryKey,
     results,
   }
 }

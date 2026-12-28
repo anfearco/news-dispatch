@@ -32,3 +32,9 @@
 - **Article images.** Show the local globe illustration when a thumbnail is missing, invalid or fails to load. Reserve the same space as a photo so headlines stay aligned. The illustration is decorative and has empty alt text.
 - **Articles.** Keep the original URL on the headline link. A click or Enter opens a modal titled “Open article?” with the message “This article will open on {hostname} in a new tab. Your results will stay here.” Derive the hostname from the destination URL.
 - **Confirmation.** A native modal dialog makes the rest of the page inert. The confirmation link carries the original URL and opens a new tab with opener isolation. Focus “Cancel” first and keep Tab and Shift+Tab inside the dialog. Cancel and Escape dismiss it without navigating. “Open article” opens the destination in a new tab so the search and scroll position survive. Close the dialog and return focus to the originating link on either path. Modified clicks, middle-click and context menus retain browser defaults.
+
+## Publication date
+
+The date filter applies to the submitted search. Typing a draft leaves that search in place. Choosing a preset or submitting a filtered search captures a UTC end time once. The proxy validates the preset and timestamp and subtracts exactly 24 hours or seven days to produce NewsAPI’s `from` and `to` bounds. A fixed window keeps retries, sort changes and subsequent pages on the same interval. A new filtered search gets a new window and therefore a separate cache entry. “Any time” carries no timestamp and can reuse its fresh first page.
+
+The native date and sort selects stay mounted after submission. Clearing an empty date filter preserves the draft and sort and returns keyboard focus to the date select. The pagination footer belongs to the full query key so a request from a previous window cannot move focus into the new results.

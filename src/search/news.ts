@@ -1,4 +1,4 @@
-import type { SortOrder } from './parameters'
+import type { DateRange, SortOrder } from './parameters'
 
 export class ResultLimitError extends Error {}
 
@@ -46,8 +46,14 @@ export async function searchNews(
   sortBy: SortOrder,
   page: number,
   signal: AbortSignal,
+  range: DateRange = 'any',
+  endTime: string | null = null,
 ) {
   const params = new URLSearchParams({ q, sortBy, page: String(page) })
+  if (range !== 'any') {
+    params.set('range', range)
+    if (endTime !== null) params.set('endTime', endTime)
+  }
   let response: Response
   try {
     response = await fetch('/api/news?' + params, { signal })

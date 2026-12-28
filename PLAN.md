@@ -73,21 +73,23 @@ At each handoff, verify the changed flow at desktop and phone widths with the ke
 
 #### Design and interaction
 
-- [ ] Design the compact dropdown in Paper beside “Sort by” on desktop and below the result count alongside sorting on mobile. Use a native select labelled “Publication date” with “Any time” (default), “Past 24 hours” and “Past 7 days”. Highlight active ranges in Dispatch blue and keep the selected text visible.
-- [ ] In `src/App.tsx` and `src/index.css`, keep both controls mounted during range changes, loading, errors and empty filtered results. Revisit the current `sortedTerm` visibility check so filtering works before the first sort.
-- [ ] In `src/search/SearchFeedback.tsx`, announce the filtered count and range. For zero matches, offer “Clear date filter” and restore focus to the date select after clearing. Keep “Edit search” for unfiltered empty results.
+- [x] Design the [compact dropdown in Paper](https://app.paper.design/file/01MAX3T7P8HZ8MRH74MW8MEVX2/Pa1/aZL) beside “Sort by” on desktop and below the result count alongside sorting on mobile. Use a native select labelled “Publication date” with “Any time” (default), “Past 24 hours” and “Past 7 days”. Highlight active ranges in Dispatch blue and keep the selected text visible.
+- [x] In `src/App.tsx` and `src/index.css`, keep both controls mounted during range changes, loading, errors and empty filtered results. Revisit the current `sortedTerm` visibility check so filtering works before the first sort.
+- [x] In `src/search/SearchFeedback.tsx`, announce the filtered count and range. For zero matches, offer “Clear date filter” and restore focus to the date select after clearing. Keep “Edit search” for unfiltered empty results.
 
 #### Search and pagination
 
-- [ ] Define the allowed ranges in `src/search/parameters.ts`. In `src/search/useNewsSearch.ts`, apply a selection immediately to the submitted term. Preserve the draft and sort order. For a filtered search, capture one UTC end time when starting the search and reuse it across sorting, pagination and retries.
-- [ ] In `src/search/news.ts`, send the preset and end time to the proxy. In `server/news.ts`, validate both before fetching and derive the upstream `from` and `to` bounds for the full result set. “Any time” omits both parameters. Keep `language=en` and `pageSize=20` server-controlled.
-- [ ] Include the range and fixed end time in the query key, the cached first-page lookup in `startSearch` and the `Pagination` key. Cancel superseded requests, reset to page 1 and prevent a late response from appending stories or moving focus. Preserve fresh cache reuse for “Any time”.
+- [x] Define the allowed ranges in `src/search/parameters.ts`. In `src/search/useNewsSearch.ts`, apply a selection immediately to the submitted term. Preserve the draft and sort order. For a filtered search, capture one UTC end time when starting the search and reuse it across sorting, pagination and retries.
+- [x] In `src/search/news.ts`, send the preset and end time to the proxy. In `server/news.ts`, validate both before fetching and derive the upstream `from` and `to` bounds for the full result set. “Any time” omits both parameters. Keep `language=en` and `pageSize=20` server-controlled.
+- [x] Include the range and fixed end time in the query key, the cached first-page lookup in `startSearch` and the `Pagination` key. Cancel superseded requests, reset to page 1 and prevent a late response from appending stories or moving focus. Preserve fresh cache reuse for “Any time”.
 
 #### Acceptance checks
 
-- [ ] In `server/news.test.ts`, fix the clock and verify exact UTC bounds for 24 hours and 7 days, unchanged bounds on the next page and retry, no bounds for “Any time”, and rejection of malformed inputs before calling NewsAPI. Check English and page size in every mode.
-- [ ] In `src/search/useNewsSearch.test.tsx`, start loading page 2, change the range and verify cancellation, page 1 and isolation from stale results. Change sort and confirm the selected window remains fixed.
-- [ ] In `src/App.test.tsx`, submit “space”, type “weather” without submitting, then filter “space” to zero results. Clear the filter and verify “space” returns with the same sort, “weather” stays in the field and focus returns to “Publication date”. Check keyboard selection and readable labels at narrow widths in the browser.
+- [x] In `server/news.test.ts`, fix the clock and verify exact UTC bounds for 24 hours and 7 days, unchanged bounds on the next page and retry, no bounds for “Any time”, and rejection of malformed inputs before calling NewsAPI. Check English and page size in every mode.
+- [x] In `src/search/useNewsSearch.test.tsx`, start loading page 2, change the range and verify cancellation, page 1 and isolation from stale results. Change sort and confirm the selected window remains fixed.
+- [x] In `src/App.test.tsx`, submit “space”, type “weather” without submitting, then filter “space” to zero results. Clear the filter and verify “space” returns with the same sort, “weather” stays in the field and focus returns to “Publication date”. Check keyboard selection and readable labels at narrow widths in the browser.
+
+Verified in Chromium at 320, 390 and 1440 pixels with keyboard and pointer input. A live seven-day request also passed through the development proxy. Next milestone: favourite sources.
 
 ### 3. Design favourite and visit states in Paper
 

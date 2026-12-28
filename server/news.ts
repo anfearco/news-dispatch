@@ -1,5 +1,29 @@
 import type { Connect } from 'vite'
-import { maxQueryLength, pageSize, sortOrders } from '../src/search/parameters'
+import {
+  dateRanges,
+  maxQueryLength,
+  pageSize,
+  sortOrders,
+} from '../src/search/parameters'
+
+function publicationBounds(
+  params: URLSearchParams,
+): Record<string, string> | null {
+  const ranges = params.getAll('range')
+  const endTimes = params.getAll('endTime')
+  if (ranges.length > 1 || endTimes.length > 1) return null
+
+  const range = dateRanges.find((value) => value === (ranges[0] ?? 'any'))
+  if (!range) return null
+  if (range === 'any') return endTimes.length ? null : {}
+
+  const to = endTimes[0]
+  if (!to || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(to)) return null
+  const end = Date.parse(to)
+  if (!Number.isFinite(end) || new Date(end).toISOString() !== to) return null
+  const days = range === '24h' ? 1 : 7
+  return { from: new Date(end - days * 86_400_000).toISOString(), to }
+}
 
 export function newsSearch(
   key: string | undefined,
@@ -27,6 +51,8 @@ export function newsSearch(
     const page = url.searchParams.get('page') ?? '1'
     if (!/^[1-9]\d*$/.test(page) || !Number.isSafeInteger(Number(page)))
       return fail(400)
+    const bounds = publicationBounds(url.searchParams)
+    if (!bounds) return fail(400)
     if (!key) return fail(503)
 
     const controller = new AbortController()
@@ -38,6 +64,7 @@ export function newsSearch(
       language: 'en',
       page,
       pageSize: String(pageSize),
+      ...bounds,
     }).toString()
     try {
       const result = await fetch(upstream, {

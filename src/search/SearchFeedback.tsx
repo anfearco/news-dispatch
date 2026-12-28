@@ -1,14 +1,23 @@
 import { CircleAlert, Search } from 'lucide-react'
+import { dateRangeLabels, type DateRange } from './parameters'
 import type { useNewsSearch } from './useNewsSearch'
 import './SearchFeedback.css'
 
 type SearchFeedbackProps = {
+  range: DateRange
+  onClearRange: () => void
   term: string
   results: ReturnType<typeof useNewsSearch>['results']
   onEdit: () => void
 }
 
-export function SearchFeedback({ term, results, onEdit }: SearchFeedbackProps) {
+export function SearchFeedback({
+  term,
+  range,
+  results,
+  onEdit,
+  onClearRange,
+}: SearchFeedbackProps) {
   let title = ''
   let detail = ''
   let context = ''
@@ -44,10 +53,13 @@ export function SearchFeedback({ term, results, onEdit }: SearchFeedbackProps) {
     } else if (data && !data.articles.length && !results.hasNextPage) {
       title = 'No articles found'
       context = `0 articles for “${term}”.`
-      detail = 'Check the spelling or try a broader topic, like “space”.'
+      detail =
+        range === 'any'
+          ? 'Check the spelling or try a broader topic, like “space”.'
+          : 'Clear the date filter to search across all publication dates.'
       action = (
-        <button type="button" onClick={onEdit}>
-          Edit search
+        <button type="button" onClick={range === 'any' ? onEdit : onClearRange}>
+          {range === 'any' ? 'Edit search' : 'Clear date filter'}
         </button>
       )
     } else if (data && data.added !== null) {
@@ -59,6 +71,9 @@ export function SearchFeedback({ term, results, onEdit }: SearchFeedbackProps) {
       announcementOnly = true
     }
   }
+
+  if (term && range !== 'any')
+    context += ' Publication date: ' + dateRangeLabels[range] + '.'
 
   const showPanel = Boolean(action && !results.data?.articles.length)
   const StateIcon = results.isError ? CircleAlert : Search
