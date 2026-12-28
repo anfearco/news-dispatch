@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dispatch · Typography preview</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Karma:wght@400&amp;display=swap"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          400 16px/1.4 Geist,
+          system-ui,
+          sans-serif;
+        color: #15171c;
+        background: white;
+        width: min(1040px, 100% - 80px);
+        margin: auto;
+        padding-bottom: 42px;
+      }
+      header,
+      section,
+      .query,
+      .sort,
+      .controls,
+      .meta,
+      aside {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      header {
+        height: 112px;
+        border-bottom: 2px solid;
+      }
+      h1 {
+        font-size: 42px;
+        letter-spacing: -0.05em;
+      }
+      time {
+        font-size: 14px;
+        color: #424853;
+        font-weight: 500;
+      }
+      .short {
+        display: none;
+      }
+      section {
+        padding: 40px 0 32px;
+        gap: 12px;
+      }
+      .query {
+        height: 58px;
+        flex: 1;
+        border: 1px solid #8a929e;
+        border-radius: 8px;
+        gap: 14px;
+        padding: 0 18px;
+        font-size: 18px;
+        letter-spacing: -0.01em;
+      }
+      .query span {
+        flex: 1;
+      }
+      .search {
+        color: white;
+        background: #1749d1;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 17px;
+        padding: 0 28px;
+        line-height: 58px;
+      }
+      aside,
+      article {
+        border-bottom: 1px solid #dce1e8;
+      }
+      aside {
+        padding-bottom: 18px;
+      }
+      h2,
+      h3 {
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        line-height: 1.16;
+        text-wrap: balance;
+      }
+      .controls,
+      .sort {
+        font-size: 15px;
+        color: #616a77;
+        gap: 12px;
+      }
+      .sort {
+        height: 42px;
+        border: 1px solid #dce1e8;
+        border-radius: 7px;
+        padding: 0 13px;
+        font-weight: 500;
+        gap: 20px;
+        color: #15171c;
+      }
+      article {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        grid-template-areas: 'pic meta' 'pic title' 'pic summary';
+        align-items: center;
+        grid-template-rows: 1fr auto 1fr;
+        column-gap: 30px;
+        row-gap: 10px;
+        padding: 28px 0;
+      }
+      article:last-child {
+        grid-template-columns: 1fr;
+        grid-template-areas: 'meta' 'title' 'summary';
+        grid-template-rows: auto;
+      }
+      article > svg {
+        grid-area: pic;
+        width: 100%;
+        height: auto;
+        border-radius: 6px;
+      }
+      .meta {
+        grid-area: meta;
+        align-self: end;
+        justify-content: flex-start;
+        gap: 10px;
+        font-size: 14px;
+        color: #616a77;
+      }
+      .meta strong {
+        color: #1749d1;
+        font-weight: 600;
+      }
+      .meta svg {
+        margin-left: auto;
+      }
+      h3 {
+        grid-area: title;
+        padding-right: 40px;
+      }
+      p {
+        grid-area: summary;
+        align-self: start;
+        font:
+          400 18px/1.45 Karma,
+          Georgia,
+          serif;
+        color: #424853;
+        padding-right: 40px;
+        text-wrap: pretty;
+      }
+      @media (max-width: 850px) {
+        body {
+          width: calc(100% - 40px);
+        }
+        header {
+          height: 78px;
+        }
+        h1 {
+          font-size: 30px;
+        }
+        time,
+        .meta {
+          font-size: 13px;
+        }
+        .long,
+        .controls > span {
+          display: none;
+        }
+        .short {
+          display: inline;
+        }
+        section {
+          padding: 24px 0 22px;
+          gap: 8px;
+        }
+        .query {
+          font-size: 16px;
+          padding: 0 10px;
+          gap: 8px;
+          height: 48px;
+          min-width: 0;
+        }
+        .query span {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .query svg {
+          width: 18px;
+          flex-shrink: 0;
+        }
+        .search {
+          font-size: 15px;
+          padding: 0 18px;
+          line-height: 48px;
+        }
+        .sort {
+          gap: 9px;
+          font-size: 14px;
+          height: 40px;
+        }
+        aside {
+          padding-bottom: 14px;
+        }
+        h2,
+        h3 {
+          font-size: 22px;
+          padding: 0;
+        }
+        article {
+          grid-template-columns: 1fr min(32%, 150px);
+          grid-template-rows: auto;
+          grid-template-areas: 'meta meta' 'title pic' 'summary summary';
+          gap: 10px 14px;
+          padding: 22px 0;
+        }
+        .meta svg {
+          width: 17px;
+        }
+        p {
+          font-size: 17px;
+          padding: 0;
+        }
+      }
+      @media (max-width: 360px) {
+        h2,
+        h3 {
+          font-size: 20px;
+        }
+        .sort {
+          padding: 0 8px;
+          gap: 6px;
+        }
+        .search {
+          padding: 0 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Dispatch</h1>
+      <time datetime="2026-12-27"
+        ><span class="long">Sunday, December 27, 2026</span
+        ><span class="short">Dec 27, 2026</span></time
+      >
+    </header>
+    <main>
+      <section aria-label="Search preview">
+        <div class="query">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M20.5 20.5 16 16 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"
+              stroke="#616A77"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          ><span>Space exploration</span
+          ><svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M6 6l12 12M18 6 6 18"
+              stroke="#616A77"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <div class="search">Search</div>
+      </section>
+      <aside>
+        <h2>128 articles</h2>
+        <div class="controls">
+          <span>Sort by</span>
+          <div class="sort">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 6h18M3 12h13M3 18h8"
+                stroke="#15171C"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+            >Relevance<svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M6 9l6 6 6-6"
+                stroke="#15171C"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+        </div>
+      </aside>
+      <article>
+        <svg
+          width="260"
+          height="165"
+          viewBox="0 0 300 190"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path d="M0 0H300V190H0Z" fill="#0A1750" />
+          <circle cx="149" cy="80" r="1.2" fill="#fff" />
+          <circle cx="110" cy="122" r="0.58" fill="#A8C5FF" />
+          <circle cx="74" cy="8" r="0.58" fill="#A8C5FF" />
+          <circle cx="43" cy="158" r="0.58" fill="#A8C5FF" />
+          <circle cx="20" cy="18" r="0.58" fill="#fff" />
+          <circle cx="6" cy="104" r="1.2" fill="#A8C5FF" />
+          <circle cx="2" cy="99" r="0.58" fill="#A8C5FF" />
+          <circle cx="8" cy="22" r="0.58" fill="#A8C5FF" />
+          <circle cx="23" cy="157" r="0.58" fill="#fff" />
+          <circle cx="48" cy="6" r="0.58" fill="#A8C5FF" />
+          <circle cx="80" cy="127" r="1.2" fill="#A8C5FF" />
+          <circle cx="116" cy="74" r="0.58" fill="#A8C5FF" />
+          <circle cx="155" cy="42" r="0.58" fill="#fff" />
+          <circle cx="193" cy="148" r="0.58" fill="#A8C5FF" />
+          <circle cx="228" cy="1" r="0.58" fill="#A8C5FF" />
+          <circle cx="258" cy="144" r="1.2" fill="#A8C5FF" />
+          <circle cx="280" cy="49" r="0.58" fill="#fff" />
+          <circle cx="293" cy="66" r="0.58" fill="#A8C5FF" />
+          <circle cx="295" cy="132" r="0.58" fill="#A8C5FF" />
+          <circle cx="287" cy="3" r="0.58" fill="#A8C5FF" />
+          <circle cx="270" cy="155" r="1.2" fill="#fff" />
+          <circle cx="244" cy="28" r="0.58" fill="#A8C5FF" />
+          <circle cx="211" cy="91" r="0.58" fill="#A8C5FF" />
+          <circle cx="174" cy="111" r="0.58" fill="#A8C5FF" />
+          <circle cx="136" cy="14" r="0.58" fill="#fff" />
+          <circle cx="98" cy="158" r="1.2" fill="#A8C5FF" />
+          <circle cx="63" cy="12" r="0.58" fill="#A8C5FF" />
+          <circle cx="35" cy="115" r="0.58" fill="#A8C5FF" />
+          <circle cx="14" cy="87" r="0.58" fill="#fff" />
+          <circle cx="3" cy="31" r="0.58" fill="#A8C5FF" />
+          <circle cx="2" cy="154" r="1.2" fill="#A8C5FF" />
+          <circle cx="12" cy="2" r="0.58" fill="#A8C5FF" />
+          <circle cx="31" cy="136" r="0.58" fill="#fff" />
+          <circle cx="58" cy="62" r="0.58" fill="#A8C5FF" />
+          <circle cx="91" cy="53" r="0.58" fill="#A8C5FF" />
+          <circle cx="129" cy="141" r="1.2" fill="#A8C5FF" />
+          <circle cx="168" cy="1" r="0.58" fill="#fff" />
+          <circle cx="205" cy="150" r="0.58" fill="#A8C5FF" />
+          <circle cx="239" cy="38" r="0.58" fill="#A8C5FF" />
+          <circle cx="266" cy="78" r="0.58" fill="#A8C5FF" />
+          <circle cx="285" cy="123" r="1.2" fill="#fff" />
+          <circle cx="295" cy="8" r="0.58" fill="#A8C5FF" />
+          <circle cx="294" cy="158" r="0.58" fill="#A8C5FF" />
+          <circle cx="283" cy="19" r="0.58" fill="#A8C5FF" />
+          <circle cx="262" cy="103" r="0.58" fill="#fff" />
+          <circle cx="234" cy="100" r="1.2" fill="#A8C5FF" />
+          <circle cx="199" cy="21" r="0.58" fill="#A8C5FF" />
+          <circle cx="162" cy="157" r="0.58" fill="#A8C5FF" />
+          <circle cx="123" cy="6" r="0.58" fill="#fff" />
+          <circle cx="86" cy="126" r="0.58" fill="#A8C5FF" />
+          <circle cx="53" cy="75" r="1.2" fill="#A8C5FF" />
+          <circle cx="27" cy="41" r="0.58" fill="#A8C5FF" />
+          <circle cx="10" cy="149" r="0.58" fill="#fff" />
+          <circle cx="2" cy="1" r="0.58" fill="#A8C5FF" />
+          <circle cx="4" cy="143" r="0.58" fill="#A8C5FF" />
+          <circle cx="17" cy="50" r="1.2" fill="#A8C5FF" />
+          <circle cx="39" cy="65" r="0.58" fill="#fff" />
+          <circle cx="176" cy="113" r="92" fill="#657ADB" />
+          <circle cx="186" cy="105" r="86" fill="#A9D4FF" />
+          <circle cx="195" cy="97" r="79" fill="#DFEFFF" />
+          <path
+            d="M120 72l16-19 26 6 8 19-14 10-6 20-22-10zM181 30l24 4 4 12 27 7 13 17-28 5-9-12-18 1-17-23zM171 115l15-22 26-2 3 18 23 9-15 18-37-8z"
+            fill="#BCD9FB"
+          />
+          <circle cx="136" cy="73" r="8" fill="#94BFF2" />
+          <circle cx="185" cy="50" r="5" fill="#94BFF2" />
+          <circle cx="250" cy="88" r="7" fill="#94BFF2" />
+          <circle cx="220" cy="45" r="3" fill="#94BFF2" />
+          <circle cx="157" cy="99" r="7" fill="#94BFF2" />
+          <circle cx="123" cy="107" r="3" fill="#94BFF2" />
+          <circle cx="163" cy="88" r="3" fill="#94BFF2" />
+          <circle cx="196" cy="110" r="11" fill="#94BFF2" />
+          <circle cx="215" cy="116" r="6" fill="#94BFF2" />
+          <circle cx="188" cy="81" r="3" fill="#94BFF2" />
+          <circle cx="195" cy="77" r="2" fill="#94BFF2" />
+          <circle cx="145" cy="48" r="5" fill="#94BFF2" />
+          <circle cx="242" cy="103" r="4" fill="#94BFF2" />
+          <circle cx="177" cy="33" r="3" fill="#94BFF2" />
+          <path
+            d="M0 140l47-22 18 5 29-13 21 8 19 12 25-4 34 15 25-1 37-25 45 9v66H0Z"
+            fill="#435CCD"
+          />
+          <path
+            d="M0 110l27 13 9-2 23 18 33-7 13 3 56 22 62-19 16-12 39-11 22-16v91H0Z"
+            fill="#1A3294"
+          />
+          <path
+            d="M0 149l29-4 33 9 17-4 48 17 29-4 14 3 31-11 38-3 35-22 26 3v57H0Z"
+            fill="#08133E"
+          />
+          <path d="M15 92L111 27" stroke="#fff" stroke-width="1.5" />
+          <path d="M91 39l21-14-16 15z" fill="#fff" />
+          <path
+            d="M66 27l1.6 6L74 35l-6.4 1.5L66 43l-1.6-6.5L58 35l6.4-2Z"
+            fill="#fff"
+          />
+        </svg>
+        <div class="meta">
+          <strong>BBC News</strong> · 2 hours ago<svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M5 19 19 5 M6 5h13v13"
+              stroke="#616A77"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <h3>The race to find water at the Moon’s south pole</h3>
+        <p>
+          New missions will explore craters hidden in shadow for billions of
+          years. What they find could change how astronauts live on the Moon.
+        </p>
+      </article>
+      <article>
+        <svg
+          width="260"
+          height="165"
+          viewBox="0 0 300 190"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path d="M0 0H300V190H0Z" fill="#FF8358" />
+          <circle cx="100" cy="50" r="102" fill="#FFAB70" />
+          <circle cx="85" cy="56" r="68" fill="#FFDC95" />
+          <path
+            d="M0 95l143-35L0 104zM300 61L207 89l93-14zM300 96l-68 12h68z"
+            fill="#FFEFCC"
+          />
+          <path d="M116 165l38-78h12l23 78z" fill="#FFE085" />
+          <path d="M145 159l11-77h9l10 77z" fill="#FFF9DA" />
+          <path d="M147 84V65l5-13h16l6 13v19z" fill="#192353" />
+          <path d="M153 79V43q0-13 7-23 7 10 7 23v36z" fill="#FFF8E2" />
+          <path d="M160 20q7 10 7 23v36h-7z" fill="#E34C30" />
+          <path d="M153 46h14v8h-14zM152 78h16l2 9h-20z" fill="#20224D" />
+          <circle cx="8" cy="124" r="31" fill="#FFF4D4" />
+          <circle cx="38" cy="139" r="29" fill="#FFF4D4" />
+          <circle cx="84" cy="155" r="25" fill="#FFF4D4" />
+          <circle cx="105" cy="141" r="22" fill="#FFF4D4" />
+          <circle cx="128" cy="150" r="21" fill="#FFF4D4" />
+          <circle cx="159" cy="143" r="19" fill="#FFF4D4" />
+          <circle cx="193" cy="148" r="29" fill="#FFF4D4" />
+          <circle cx="223" cy="157" r="28" fill="#FFF4D4" />
+          <circle cx="255" cy="143" r="30" fill="#FFF4D4" />
+          <circle cx="291" cy="120" r="29" fill="#FFF4D4" />
+          <path d="M0 149H300V190H0Z" fill="#FFF4D4" />
+          <circle cx="0" cy="148" r="39" fill="#F35C3C" />
+          <circle cx="48" cy="171" r="33" fill="#F35C3C" />
+          <circle cx="90" cy="177" r="28" fill="#F35C3C" />
+          <circle cx="122" cy="182" r="19" fill="#F35C3C" />
+          <circle cx="164" cy="194" r="35" fill="#F35C3C" />
+          <circle cx="198" cy="170" r="22" fill="#F35C3C" />
+          <circle cx="236" cy="170" r="32" fill="#F35C3C" />
+          <circle cx="275" cy="159" r="25" fill="#F35C3C" />
+          <circle cx="295" cy="144" r="25" fill="#F35C3C" />
+          <path d="M0 178H300V190H0Z" fill="#F35C3C" />
+          <path
+            d="M0 143l68 23 62 24H0zM300 150l-32-9-71 49h103z"
+            fill="#321D42"
+          />
+        </svg>
+        <div class="meta">
+          <strong>Reuters</strong> · 4 hours ago<svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M5 19 19 5 M6 5h13v13"
+              stroke="#616A77"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <h3>Can reusable rockets cut the cost of space travel?</h3>
+        <p>
+          Small launch companies are testing engines that can fly again within
+          days. Their first customers are already lining up.
+        </p>
+      </article>
+      <article>
+        <svg
+          width="260"
+          height="165"
+          viewBox="0 0 300 190"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path d="M0 0H300V190H0Z" fill="#7D9CC6" />
+          <circle cx="149" cy="80" r="1.2" fill="#fff" />
+          <circle cx="110" cy="122" r="0.58" fill="#A8C5FF" />
+          <circle cx="74" cy="8" r="0.58" fill="#A8C5FF" />
+          <circle cx="43" cy="158" r="0.58" fill="#A8C5FF" />
+          <circle cx="20" cy="18" r="0.58" fill="#fff" />
+          <circle cx="6" cy="104" r="1.2" fill="#A8C5FF" />
+          <circle cx="2" cy="99" r="0.58" fill="#A8C5FF" />
+          <circle cx="8" cy="22" r="0.58" fill="#A8C5FF" />
+          <circle cx="23" cy="157" r="0.58" fill="#fff" />
+          <circle cx="48" cy="6" r="0.58" fill="#A8C5FF" />
+          <circle cx="80" cy="127" r="1.2" fill="#A8C5FF" />
+          <circle cx="116" cy="74" r="0.58" fill="#A8C5FF" />
+          <circle cx="155" cy="42" r="0.58" fill="#fff" />
+          <circle cx="193" cy="148" r="0.58" fill="#A8C5FF" />
+          <circle cx="228" cy="1" r="0.58" fill="#A8C5FF" />
+          <circle cx="258" cy="144" r="1.2" fill="#A8C5FF" />
+          <circle cx="280" cy="49" r="0.58" fill="#fff" />
+          <circle cx="293" cy="66" r="0.58" fill="#A8C5FF" />
+          <circle cx="295" cy="132" r="0.58" fill="#A8C5FF" />
+          <circle cx="287" cy="3" r="0.58" fill="#A8C5FF" />
+          <circle cx="270" cy="155" r="1.2" fill="#fff" />
+          <circle cx="244" cy="28" r="0.58" fill="#A8C5FF" />
+          <circle cx="211" cy="91" r="0.58" fill="#A8C5FF" />
+          <circle cx="174" cy="111" r="0.58" fill="#A8C5FF" />
+          <circle cx="136" cy="14" r="0.58" fill="#fff" />
+          <circle cx="98" cy="158" r="1.2" fill="#A8C5FF" />
+          <circle cx="63" cy="12" r="0.58" fill="#A8C5FF" />
+          <circle cx="35" cy="115" r="0.58" fill="#A8C5FF" />
+          <circle cx="14" cy="87" r="0.58" fill="#fff" />
+          <circle cx="3" cy="31" r="0.58" fill="#A8C5FF" />
+          <circle cx="2" cy="154" r="1.2" fill="#A8C5FF" />
+          <circle cx="12" cy="2" r="0.58" fill="#A8C5FF" />
+          <circle cx="31" cy="136" r="0.58" fill="#fff" />
+          <circle cx="58" cy="62" r="0.58" fill="#A8C5FF" />
+          <circle cx="91" cy="53" r="0.58" fill="#A8C5FF" />
+          <circle cx="129" cy="141" r="1.2" fill="#A8C5FF" />
+          <circle cx="168" cy="1" r="0.58" fill="#fff" />
+          <circle cx="205" cy="150" r="0.58" fill="#A8C5FF" />
+          <circle cx="239" cy="38" r="0.58" fill="#A8C5FF" />
+          <circle cx="266" cy="78" r="0.58" fill="#A8C5FF" />
+          <circle cx="285" cy="123" r="1.2" fill="#fff" />
+          <circle cx="295" cy="8" r="0.58" fill="#A8C5FF" />
+          <circle cx="294" cy="158" r="0.58" fill="#A8C5FF" />
+          <circle cx="283" cy="19" r="0.58" fill="#A8C5FF" />
+          <circle cx="262" cy="103" r="0.58" fill="#fff" />
+          <circle cx="234" cy="100" r="1.2" fill="#A8C5FF" />
+          <circle cx="199" cy="21" r="0.58" fill="#A8C5FF" />
+          <circle cx="162" cy="157" r="0.58" fill="#A8C5FF" />
+          <circle cx="123" cy="6" r="0.58" fill="#fff" />
+          <circle cx="86" cy="126" r="0.58" fill="#A8C5FF" />
+          <circle cx="53" cy="75" r="1.2" fill="#A8C5FF" />
+          <circle cx="27" cy="41" r="0.58" fill="#A8C5FF" />
+          <circle cx="10" cy="149" r="0.58" fill="#fff" />
+          <circle cx="2" cy="1" r="0.58" fill="#A8C5FF" />
+          <circle cx="4" cy="143" r="0.58" fill="#A8C5FF" />
+          <circle cx="17" cy="50" r="1.2" fill="#A8C5FF" />
+          <circle cx="39" cy="65" r="0.58" fill="#fff" />
+          <path d="M0 75Q120 40 300 57V190H0Z" fill="#B5B4D3" />
+          <path d="M0 96Q166 63 300 83V190H0Z" fill="#F9BEA1" />
+          <circle cx="93" cy="106" r="31" fill="#FFEFBC" />
+          <path
+            d="M0 118l50-18 34 17 26-6 46 22 89-38 55 11v84H0Z"
+            fill="#876E91"
+          />
+          <path d="M0 132l39-15 77 26 78-18 42 1 64-18v82H0Z" fill="#444878" />
+          <g transform="translate(45 144) scale(0.45)">
+            <path d="M-5 0h10l10 57H-15zM-48-4Q-4 28 23-50z" fill="#111D39" />
+            <path
+              d="M-46-4L-34-55 22-50M-34-55L-4-15"
+              stroke="#111D39"
+              stroke-width="2"
+            />
+            <circle cx="-34" cy="-55" r="4" fill="#111D39" />
+          </g>
+          <g transform="translate(120 137) scale(0.66)">
+            <path d="M-5 0h10l10 57H-15zM-48-4Q-4 28 23-50z" fill="#111D39" />
+            <path
+              d="M-46-4L-34-55 22-50M-34-55L-4-15"
+              stroke="#111D39"
+              stroke-width="2"
+            />
+            <circle cx="-34" cy="-55" r="4" fill="#111D39" />
+          </g>
+          <g transform="translate(224 110) scale(1.44)">
+            <path d="M-5 0h10l10 57H-15zM-48-4Q-4 28 23-50z" fill="#111D39" />
+            <path
+              d="M-46-4L-34-55 22-50M-34-55L-4-15"
+              stroke="#111D39"
+              stroke-width="2"
+            />
+            <circle cx="-34" cy="-55" r="4" fill="#111D39" />
+          </g>
+          <path d="M0 157q153-6 300-17v50H0z" fill="#111D39" />
+        </svg>
+        <div class="meta">
+          <strong>Nature</strong> · 6 hours ago<svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M5 19 19 5 M6 5h13v13"
+              stroke="#616A77"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <h3>Listening to the far side of the Moon</h3>
+        <p>
+          Beyond the reach of Earth’s radio signals, astronomers hope to pick up
+          faint traces of the universe’s first stars.
+        </p>
+      </article>
+      <article>
+        <div class="meta">
+          <strong>The Guardian</strong> · Yesterday<svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M5 19 19 5 M6 5h13v13"
+              stroke="#616A77"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <h3>What happens to the satellites we leave behind?</h3>
+        <p>
+          As low Earth orbit grows more crowded, engineers are finding ways to
+          bring retired spacecraft safely back to Earth.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>
