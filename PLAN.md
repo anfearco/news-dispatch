@@ -25,8 +25,8 @@ The 240-minute budget includes setup and design. The time ranges are elapsed min
 
 ## 110–165 min · Results and sorting
 
-- [ ] Implement the designed form and responsive results with images, titles and descriptions.
-- [ ] Connect relevance, date and popularity to the upstream sort values. Render the corresponding result set after each change.
+- [x] Implement the designed form and responsive results with images, titles and descriptions.
+- [x] Connect relevance, date and popularity to the upstream sort values. Render the corresponding result set after each change.
 - [ ] Exercise the loading, refresh, empty and error states under network throttling and with missing images.
 
 ## 165–195 min · External navigation and accessibility
@@ -37,6 +37,7 @@ The 240-minute budget includes setup and design. The time ranges are elapsed min
 
 ## 195–240 min · Verification and interview handoff
 
-- [ ] Run deterministic tests for rapid searches, caching, sorting, errors and confirmation. Verify the main flow with a local API key.
+- [x] Verify the development endpoint with a local API key. A live search for `climate` returned HTTP 200 and an article list.
+- [ ] Run deterministic tests for rapid searches, caching, sorting, errors and confirmation, then verify the full flow in the browser.
 - [ ] Reserve the last 15 minutes for lint, formatting, tests, a production build and a walkthrough of the trade-offs.
 - [ ] Optional, only with time left before the final checks, implement a favorite source or reading history and verify persistence. Otherwise record it as deferred.
