@@ -73,7 +73,7 @@ At each handoff, verify the changed flow at desktop and phone widths with the ke
 
 #### Design and interaction
 
-- [x] Design the [compact dropdown in Paper](https://app.paper.design/file/01MAX3T7P8HZ8MRH74MW8MEVX2/Pa1/aZL) beside “Sort by” on desktop and below the result count alongside sorting on mobile. Use a native select labelled “Publication date” with “Any time” (default), “Past 24 hours” and “Past 7 days”. Highlight active ranges in Dispatch blue and keep the selected text visible.
+- [x] Design the [compact dropdown in Paper](https://app.paper.design/file/01MAX3T7P8HZ8MRH74MW8MEVX2/Pa1/aZL) beside “Sort by” on desktop and below the result count alongside sorting on mobile. Use a native select labelled “Publication date” with “Any time” (default), “Past 3 days” and “Past 7 days”. Highlight active ranges in Dispatch blue and keep the selected text visible.
 - [x] In `src/App.tsx` and `src/index.css`, keep both controls mounted during range changes, loading, errors and empty filtered results. Revisit the current `sortedTerm` visibility check so filtering works before the first sort.
 - [x] In `src/search/SearchFeedback.tsx`, announce the filtered count and range. For zero matches, offer “Clear date filter” and restore focus to the date select after clearing. Keep “Edit search” for unfiltered empty results.
 
@@ -85,7 +85,7 @@ At each handoff, verify the changed flow at desktop and phone widths with the ke
 
 #### Acceptance checks
 
-- [x] In `server/news.test.ts`, fix the clock and verify exact UTC bounds for 24 hours and 7 days, unchanged bounds on the next page and retry, no bounds for “Any time”, and rejection of malformed inputs before calling NewsAPI. Check English and page size in every mode.
+- [x] In `server/news.test.ts`, fix the clock and verify exact UTC bounds for 3 days and 7 days, unchanged bounds on the next page and retry, no bounds for “Any time”, and rejection of malformed inputs before calling NewsAPI. Check English and page size in every mode.
 - [x] In `src/search/useNewsSearch.test.tsx`, start loading page 2, change the range and verify cancellation, page 1 and isolation from stale results. Change sort and confirm the selected window remains fixed.
 - [x] In `src/App.test.tsx`, submit “space”, type “weather” without submitting, then filter “space” to zero results. Clear the filter and verify “space” returns with the same sort, “weather” stays in the field and focus returns to “Publication date”. Check keyboard selection and readable labels at narrow widths in the browser.
 

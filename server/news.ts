@@ -21,7 +21,7 @@ function publicationBounds(
   if (!to || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(to)) return null
   const end = Date.parse(to)
   if (!Number.isFinite(end) || new Date(end).toISOString() !== to) return null
-  const days = range === '24h' ? 1 : 7
+  const days = range === '3d' ? 3 : 7
   return { from: new Date(end - days * 86_400_000).toISOString(), to }
 }
 

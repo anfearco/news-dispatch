@@ -127,13 +127,13 @@ it('cancels a pending page when the range changes and ignores its late response'
 
   act(() => {
     result.current.setDraft('weather')
-    result.current.setRange('24h')
+    result.current.setRange('3d')
   })
   await waitFor(() => expect(result.current.results.isSuccess).toBe(true))
   expect(pageSignal?.aborted).toBe(true)
   const filtered = new URL(String(fetch.mock.calls[2][0]), 'http://localhost')
   expect(filtered.searchParams.get('page')).toBe('1')
-  expect(filtered.searchParams.get('range')).toBe('24h')
+  expect(filtered.searchParams.get('range')).toBe('3d')
   expect(filtered.searchParams.get('q')).toBe('space')
   expect(result.current.draft).toBe('weather')
 
@@ -168,7 +168,7 @@ it('keeps the same UTC window for sort, pagination and retry until the next subm
   const { result } = mountSearch()
   act(() => result.current.submit('space'))
   await waitFor(() => expect(result.current.results.isSuccess).toBe(true))
-  act(() => result.current.setRange('7d'))
+  act(() => result.current.setRange('3d'))
   await waitFor(() => expect(result.current.results.hasNextPage).toBe(true))
   vi.setSystemTime(new Date(later))
   act(() => result.current.setSort('publishedAt'))
@@ -191,7 +191,7 @@ it('keeps the same UTC window for sort, pagination and retry until the next subm
   const requests = fetch.mock.calls.map(([url]) =>
     Object.fromEntries(new URL(String(url), 'http://localhost').searchParams),
   )
-  const window = { q: 'space', range: '7d', endTime: firstEnd }
+  const window = { q: 'space', range: '3d', endTime: firstEnd }
   expect(requests).toEqual([
     { q: 'space', sortBy: 'relevancy', page: '1' },
     { ...window, sortBy: 'relevancy', page: '1' },

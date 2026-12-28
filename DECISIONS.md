@@ -35,7 +35,7 @@
 
 ## Publication date
 
-The date filter applies to the submitted search. Typing a draft leaves that search in place. Choosing a preset or submitting a filtered search captures a UTC end time once. The proxy validates the preset and timestamp and subtracts exactly 24 hours or seven days to produce NewsAPI’s `from` and `to` bounds. A fixed window keeps retries, sort changes and subsequent pages on the same interval. A new filtered search gets a new window and therefore a separate cache entry. “Any time” carries no timestamp and can reuse its fresh first page.
+The shortest preset is “Past 3 days” because the [NewsAPI Developer plan](https://newsapi.org/pricing) delays articles by 24 hours. The date filter applies to the submitted search. Typing a draft leaves that search in place. Choosing a preset or submitting a filtered search captures a UTC end time once. The proxy validates the preset and timestamp and subtracts exactly three or seven days to produce NewsAPI’s `from` and `to` bounds. A fixed window keeps retries, sort changes and subsequent pages on the same interval. A new filtered search gets a new window and therefore a separate cache entry. “Any time” carries no timestamp and can reuse its fresh first page.
 
 The native date and sort selects stay mounted after submission. Clearing an empty date filter preserves the draft and sort and returns keyboard focus to the date select. The pagination footer belongs to the full query key so a request from a previous window cannot move focus into the new results.
 

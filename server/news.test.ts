@@ -49,7 +49,7 @@ it.each([
 )
 
 it.each([
-  ['24h', '2024-02-29T01:02:03.456Z'],
+  ['3d', '2024-02-27T01:02:03.456Z'],
   ['7d', '2024-02-23T01:02:03.456Z'],
 ])(
   'keeps the %s UTC bounds on subsequent pages and retries',
@@ -95,16 +95,17 @@ it.each([
 it.each([
   'range=',
   'range=day',
-  'range=24h',
+  'range=24h&endTime=2024-03-01T00:00:00.000Z',
+  'range=3d',
   'range=7d&endTime=',
   'endTime=2024-03-01T00:00:00.000Z',
   'range=any&endTime=2024-03-01T00:00:00.000Z',
-  'range=24h&endTime=2024-02-30T00:00:00.000Z',
+  'range=3d&endTime=2024-02-30T00:00:00.000Z',
   'range=7d&endTime=2024-03-01',
   'range=7d&endTime=2024-03-01T00:00:00.000',
   'range=7d&endTime=2024-03-01T00:00:00.000-05:00',
-  'range=24h&range=7d&endTime=2024-03-01T00:00:00.000Z',
-  'range=24h&endTime=2024-03-01T00:00:00.000Z&endTime=2024-03-02T00:00:00.000Z',
+  'range=3d&range=7d&endTime=2024-03-01T00:00:00.000Z',
+  'range=3d&endTime=2024-03-01T00:00:00.000Z&endTime=2024-03-02T00:00:00.000Z',
 ])(
   'rejects invalid publication parameters before fetching (%s)',
   async (query) => {

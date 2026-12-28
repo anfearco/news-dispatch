@@ -545,6 +545,11 @@ it('clears an empty filtered search without losing the draft, sort, focus or cac
   await screen.findByRole('article', { name: 'Popular space report' })
   fireEvent.change(input, { target: { value: 'weather' } })
   const date = screen.getByRole('combobox', { name: 'Publication date' })
+  expect(
+    within(date)
+      .getAllByRole('option')
+      .map((option) => option.textContent),
+  ).toEqual(['Any time', 'Past 3 days', 'Past 7 days'])
   fireEvent.change(date, { target: { value: '7d' } })
   const clear = await screen.findByRole('button', { name: 'Clear date filter' })
   expect(screen.getByRole('status')).toHaveTextContent('0 articles for “space”')
